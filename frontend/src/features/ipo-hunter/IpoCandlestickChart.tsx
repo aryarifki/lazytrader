@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import ReactECharts from "echarts-for-react";
 import { useAppStore } from "@/store/useAppStore";
 import type { IpoAnalysisMode, IpoCandle } from "./ipoTypes";
@@ -8,23 +8,52 @@ export default function IpoCandlestickChart({
   candles,
   ipoPrice,
   mode,
+  selectedFrom,
+  selectedTo,
+  onSelectDateRange,
+  onClearDateRange,
   onAfterIpoClick,
 }: {
   ticker: string;
   candles: IpoCandle[];
   ipoPrice?: number | null;
   mode: IpoAnalysisMode;
+  selectedFrom?: string;
+  selectedTo?: string;
+  onSelectDateRange?: (from: string, to: string) => void;
+  onClearDateRange?: () => void;
   onAfterIpoClick?: () => void;
 }) {
   const [visibleCount, setVisibleCount] = useState<number>(0); // 0 = show all
+  const [anchorDate, setAnchorDate] = useState<string | null>(null);
+  const [hoverDate, setHoverDate] = useState<string | null>(null);
   const theme = useAppStore((s) => s.theme);
   const isDark = theme === "dark";
+
+  useEffect(() => {
+    setAnchorDate(null);
+    setHoverDate(null);
+  }, [ticker]);
+
+  useEffect(() => {
+    if (!anchorDate) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setAnchorDate(null);
+        setHoverDate(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [anchorDate]);
 
   const displayedCandles = useMemo(() => {
     if (!candles || candles.length === 0) return [];
     if (!visibleCount || visibleCount >= candles.length) return candles;
     return candles.slice(candles.length - visibleCount);
   }, [candles, visibleCount]);
+
+  const latestCandleDate = candles.length > 0 ? candles[candles.length - 1].date : "";
 
   const option = useMemo(() => {
     if (!displayedCandles.length) return {};
@@ -67,6 +96,41 @@ export default function IpoCandlestickChart({
     const pMin = prices.length ? Math.min(...prices) : 0;
     const pMax = prices.length ? Math.max(...prices) : 0;
     const showIpoLine = ipoPrice && ipoPrice > 0 && ipoPrice >= pMin * 0.85 && ipoPrice <= pMax * 1.15;
+
+    let markArea: Record<string, unknown> | undefined;
+    if (dates.length > 0) {
+      if (anchorDate) {
+        const rawA = anchorDate;
+        const rawB = hoverDate || anchorDate;
+        const [rawLo, rawHi] = rawA <= rawB ? [rawA, rawB] : [rawB, rawA];
+        const lo = dates.find((d) => d >= rawLo) ?? dates[0];
+        const hi = [...dates].reverse().find((d) => d <= rawHi) ?? dates[dates.length - 1];
+        if (lo && hi && lo <= hi) {
+          markArea = {
+            silent: true,
+            itemStyle: {
+              color: "rgba(59, 130, 246, 0.16)",
+              borderColor: "rgba(59, 130, 246, 0.65)",
+              borderWidth: 1,
+              borderType: "dashed",
+            },
+            data: [[{ xAxis: lo }, { xAxis: hi }]],
+          };
+        }
+      } else if (mode === "periodic" && selectedFrom && selectedTo) {
+        const lo = dates.find((d) => d >= selectedFrom);
+        const hi = [...dates].reverse().find((d) => d <= selectedTo);
+        if (lo && hi && lo <= hi) {
+          markArea = {
+            silent: true,
+            itemStyle: {
+              color: isDark ? "rgba(234, 179, 8, 0.10)" : "rgba(140, 80, 0, 0.08)",
+            },
+            data: [[{ xAxis: lo }, { xAxis: hi }]],
+          };
+        }
+      }
+    }
 
     return {
       animation: false,
@@ -159,6 +223,7 @@ export default function IpoCandlestickChart({
                 data: [{ yAxis: ipoPrice }],
               }
             : undefined,
+          markArea,
         },
         {
           name: "Volume",
@@ -169,7 +234,46 @@ export default function IpoCandlestickChart({
         },
       ],
     };
-  }, [displayedCandles, ticker, ipoPrice, isDark]);
+  }, [displayedCandles, ticker, ipoPrice, isDark, anchorDate, hoverDate, mode, selectedFrom, selectedTo]);
+
+  const onEvents = useMemo(
+    () => ({
+      click: (params: { dataIndex?: number }) => {
+        if (typeof params?.dataIndex !== "number") return;
+        const clickedDate = displayedCandles[params.dataIndex]?.date;
+        if (!clickedDate) return;
+        if (!anchorDate) {
+          setAnchorDate(clickedDate);
+          setHoverDate(clickedDate);
+          return;
+        }
+        const [from, to] = anchorDate <= clickedDate ? [anchorDate, clickedDate] : [clickedDate, anchorDate];
+        setAnchorDate(null);
+        setHoverDate(null);
+        onSelectDateRange?.(from, to);
+      },
+      mouseover: (params: { dataIndex?: number }) => {
+        if (!anchorDate || typeof params?.dataIndex !== "number") return;
+        const hovered = displayedCandles[params.dataIndex]?.date ?? null;
+        if (hovered !== hoverDate) {
+          setHoverDate(hovered);
+        }
+      },
+      globalout: () => {
+        if (anchorDate) {
+          setHoverDate(null);
+        }
+      },
+    }),
+    [displayedCandles, anchorDate, hoverDate, onSelectDateRange]
+  );
+
+  const showClearDate =
+    anchorDate !== null ||
+    (mode === "periodic" &&
+      Boolean(onClearDateRange) &&
+      Boolean(latestCandleDate) &&
+      (selectedFrom !== latestCandleDate || selectedTo !== latestCandleDate));
 
   const handleZoomIn = () => {
     const cur = visibleCount || candles.length;
@@ -185,7 +289,7 @@ export default function IpoCandlestickChart({
   return (
     <div className="rounded-2xl bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)] p-4 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--md-sys-color-on-surface)]">
             {ticker} Candlestick
           </h3>
@@ -198,9 +302,37 @@ export default function IpoCandlestickChart({
           >
             {mode === "after" ? "After IPO" : "Periodic"}
           </span>
+          {anchorDate ? (
+            <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30">
+              Pilih akhir (Start: {anchorDate}) · Esc batal
+            </span>
+          ) : (
+            onSelectDateRange && (
+              <span className="hidden md:inline text-[10px] text-[var(--md-sys-color-on-surface-variant)]">
+                Klik 2 candle untuk pilih periode
+              </span>
+            )
+          )}
         </div>
 
         <div className="flex items-center gap-1.5">
+          {showClearDate && (
+            <button
+              type="button"
+              onClick={() => {
+                if (anchorDate !== null) {
+                  setAnchorDate(null);
+                  setHoverDate(null);
+                } else {
+                  onClearDateRange?.();
+                }
+              }}
+              className="px-2 py-1 rounded-md text-[10px] font-bold border border-[var(--md-sys-color-outline-variant)] text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)] hover:border-[var(--md-sys-color-primary)]/50 transition cursor-pointer"
+              title={anchorDate ? "Batalkan pemilihan rentang" : "Reset Start/End ke hari terakhir"}
+            >
+              Hapus Tanggal
+            </button>
+          )}
           {mode !== "after" && onAfterIpoClick && (
             <button
               type="button"
@@ -231,7 +363,12 @@ export default function IpoCandlestickChart({
       </div>
 
       {displayedCandles.length > 0 ? (
-        <ReactECharts option={option} style={{ height: 340, width: "100%" }} notMerge={true} />
+        <ReactECharts
+          option={option}
+          style={{ height: 340, width: "100%" }}
+          notMerge={true}
+          onEvents={onSelectDateRange ? onEvents : undefined}
+        />
       ) : (
         <div className="h-[260px] flex items-center justify-center text-xs text-[var(--md-sys-color-on-surface-variant)]">
           Belum ada data candlestick harian untuk {ticker} pada rentang ini.

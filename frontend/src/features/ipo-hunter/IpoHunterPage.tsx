@@ -20,6 +20,7 @@ import IpoCategoryCard from "./IpoCategoryCard";
 import IpoRetailActionCard from "./IpoRetailActionCard";
 import IpoListView from "./IpoListView";
 import IpoScreenerView from "./IpoScreenerView";
+import IpoTutorialModal from "./IpoTutorialModal";
 
 export default function IpoHunterPage() {
   const [searchParams] = useSearchParams();
@@ -28,6 +29,7 @@ export default function IpoHunterPage() {
   const [mainView, setMainView] = useState<IpoMainView>("analisis");
   const [rightTab, setRightTab] = useState<IpoRightTab>("tx");
   const [meta, setMeta] = useState<IpoMeta | null>(null);
+  const [tutorialOpen, setTutorialOpen] = useState<boolean>(false);
 
   const [selectedTicker, setSelectedTicker] = useState<string>(qTicker?.toUpperCase() || "");
   const [tickerInput, setTickerInput] = useState<string>(qTicker?.toUpperCase() || "");
@@ -145,28 +147,39 @@ export default function IpoHunterPage() {
           </div>
         </div>
 
-        <div className="inline-flex rounded-xl bg-[var(--md-sys-color-surface-container)] p-1 border border-[var(--md-sys-color-outline-variant)]">
-          {(
-            [
-              ["analisis", "Analisis", "ph:chart-line-up-duotone"],
-              ["list", "IPO List", "ph:table-duotone"],
-              ["screener", "IPO Screener", "ph:funnel-duotone"],
-            ] as const
-          ).map(([v, lbl, ico]) => (
-            <button
-              key={v}
-              type="button"
-              onClick={() => setMainView(v)}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
-                mainView === v
-                  ? "bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] shadow-xs"
-                  : "text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]"
-              }`}
-            >
-              <Icon icon={ico} width="15" />
-              <span>{lbl}</span>
-            </button>
-          ))}
+        <div className="flex items-center gap-2">
+          <div className="inline-flex rounded-xl bg-[var(--md-sys-color-surface-container)] p-1 border border-[var(--md-sys-color-outline-variant)]">
+            {(
+              [
+                ["analisis", "Analisis", "ph:chart-line-up-duotone"],
+                ["list", "IPO List", "ph:table-duotone"],
+                ["screener", "IPO Screener", "ph:funnel-duotone"],
+              ] as const
+            ).map(([v, lbl, ico]) => (
+              <button
+                key={v}
+                type="button"
+                onClick={() => setMainView(v)}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+                  mainView === v
+                    ? "bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] shadow-xs"
+                    : "text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]"
+                }`}
+              >
+                <Icon icon={ico} width="15" />
+                <span>{lbl}</span>
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setTutorialOpen(true)}
+            title="Panduan IPO Hunter Pro"
+            className="w-8 h-8 rounded-xl bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)] hover:border-[var(--md-sys-color-primary)] text-xs font-black text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-primary)] flex items-center justify-center transition cursor-pointer"
+          >
+            ?
+          </button>
         </div>
       </div>
 
@@ -235,6 +248,22 @@ export default function IpoHunterPage() {
                     candles={analysis.candles || []}
                     ipoPrice={infoCard?.ipo_price}
                     mode={mode}
+                    selectedFrom={dateFrom}
+                    selectedTo={dateTo}
+                    onSelectDateRange={(from, to) => {
+                      setMode("periodic");
+                      setDateFrom(from);
+                      setDateTo(to);
+                    }}
+                    onClearDateRange={() => {
+                      const latest =
+                        meta?.latest_date || analysis?.candles?.[analysis.candles.length - 1]?.date || "";
+                      if (latest) {
+                        setMode("periodic");
+                        setDateFrom(latest);
+                        setDateTo(latest);
+                      }
+                    }}
                     onAfterIpoClick={() => setMode("after")}
                   />
 
@@ -289,6 +318,18 @@ export default function IpoHunterPage() {
           )}
         </div>
       )}
+
+      <IpoTutorialModal
+        open={tutorialOpen}
+        onClose={() => setTutorialOpen(false)}
+        onNavigateView={setMainView}
+        onTryLatestTicker={
+          meta?.quick_picks?.length
+            ? () => selectTicker(meta.quick_picks[0].ticker)
+            : undefined
+        }
+        onTryAfterMode={() => setMode("after")}
+      />
     </div>
   );
 }
