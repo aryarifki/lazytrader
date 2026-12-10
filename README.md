@@ -23,6 +23,28 @@ The fusion preserves **100% of InvestOwl's UI & UX**, **100% of Avenium's featur
 
 ---
 
+## Table of Contents
+
+<details>
+<summary><strong>Expand Table of Contents</strong></summary>
+
+- [Why LazyTrader?](#why-lazytrader)
+- [Features](#features)
+- [Tech Stack](#tech-stack)
+- [Architecture](#architecture)
+- [Getting Started](#getting-started)
+- [Configuration](#configuration)
+- [Authentication & Security](#authentication--security)
+- [Testing & the Parity Contract](#testing--the-parity-contract)
+- [Deployment](#deployment)
+- [Project Status](#project-status)
+- [Documentation](#documentation)
+- [Non-Regression Golden Rules](#non-regression-golden-rules)
+- [License](#license)
+- [Disclaimer](#disclaimer)
+
+</details>
+
 ## Why LazyTrader?
 
 Before the fusion, InvestOwl and Avenium ran as **four separate services** (two Python/FastAPI backends and two Node.js frontends) consuming roughly **~1,019 MiB of RAM** and **~1.48 GiB of disk**. LazyTrader replaces all of them with **one Go binary**:
@@ -288,3 +310,7 @@ LazyTrader is released under the **GNU General Public License v3.0** — see [LI
 ## Disclaimer
 
 LazyTrader is an analytics tool for the Indonesian stock market. Nothing it displays constitutes financial advice, a solicitation, or a recommendation to buy or sell any security. Always do your own research and consult a licensed financial advisor before making investment decisions.
+
+---
+
+<p align="center">Maintained by <a href="https://github.com/aryarifki">Arya Rifki</a> · <a href="https://avenia.my.id">avenia.my.id</a></p>
