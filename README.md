@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.png" alt="LazyTrader — Quantitative IDX & Smart-Money Terminal" width="100%" />
+  <img src="assets/banner.webp" alt="LazyTrader — Quantitative IDX & Smart-Money Terminal" width="100%" />
 </p>
 
 <p align="center">
