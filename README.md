@@ -1,3 +1,13 @@
+<p align="center">
+  <img src="assets/banner.png" alt="LazyTrader — Quantitative IDX & Smart-Money Terminal" width="100%" />
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Stack-TypeScript%20%7C%20Python-2E9E6B?style=flat-square&logo=typescript&logoColor=white" alt="Stack: TypeScript | Python" />
+  <img src="https://img.shields.io/badge/Market-IDX%20Equities-C9A24B?style=flat-square" alt="Market: IDX Equities" />
+  <img src="https://img.shields.io/github/license/aryarifki/lazytrader?style=flat-square" alt="License" />
+</p>
+
 # LazyTrader
 
 **LazyTrader** is the unified fusion of **InvestOwl** and **Avenium Terminal** into a **single, ultra-lightweight application**: one static Go binary that serves both the JSON API and the React single-page application — no Node.js runtime in production.
