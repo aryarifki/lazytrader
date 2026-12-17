@@ -1,6 +1,10 @@
 package ipohunter
 
-import "time"
+import (
+	"time"
+
+	mmd "github.com/aryarifki/lazytrader/backend/internal/domains/terminal/mmd"
+)
 
 // Underwriter describes an underwriter entry from ipo_hunter_master.underwriters JSONB.
 type Underwriter struct {
@@ -158,6 +162,12 @@ type AnalysisResponse struct {
 	Candles              []CandleItem   `json:"candles"`
 	AvailableTickerDates []string       `json:"available_ticker_dates"`
 	Cards                AnalysisCards  `json:"cards"`
+	// Bandarmology = envelope engine MM Detector Pro: AI Score + komponen,
+	// korelasi, AI Commentary, badge periode sebelumnya, Big Player/T5,
+	// kinerja konglomerasi & sektor. Nil bila engine tidak bisa dijalankan.
+	Bandarmology *mmd.AnalysisResult `json:"bandarmology,omitempty"`
+	// T5Meta = label bulan transaksi T5 dinamis (v101d).
+	T5Meta *T5Meta `json:"t5_meta,omitempty"`
 }
 
 type AnalysisPeriod struct {

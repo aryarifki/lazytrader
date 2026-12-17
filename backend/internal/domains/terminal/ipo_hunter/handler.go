@@ -33,6 +33,9 @@ func Routes(db *pgxpool.Pool, store *cache.Store) chi.Router {
 	r.Get("/list", h.GetList)
 	r.Get("/analysis/{ticker}", h.GetAnalysis)
 	r.Post("/screener", h.PostScreener)
+	r.Get("/explorer", h.GetExplorer)
+	r.Get("/explorer/criteria", h.GetExplorerCriteria)
+	r.Get("/rt/{ticker}", h.GetRealtimeCandle)
 	return r
 }
 
@@ -200,8 +203,10 @@ func (h *Handler) GetAnalysis(w http.ResponseWriter, r *http.Request) {
 		reqTo = &dt
 	}
 
+	// v2: payload kini membawa `bandarmology` + `t5_meta`; prefix dinaikkan
+	// supaya entri cache lama (tanpa field tersebut) tidak ikut tersaji.
 	cacheKey := fmt.Sprintf(
-		"ipo_hunter_analysis_%s_%s_%s_%s_%t_%s",
+		"ipo_hunter_analysis_v2_%s_%s_%s_%s_%t_%s",
 		tk, mode, dateFromRaw, dateToRaw, autoRetail, retailOverride,
 	)
 
@@ -319,6 +324,8 @@ func (h *Handler) GetAnalysis(w http.ResponseWriter, r *http.Request) {
 		}
 		decision := ComputeDecision(agg, dayCount, uwSet, autoRetail, retailOverride)
 		cards := BuildAnalysisCards(tk, mode, master, agg, decision, analysisDays, afterInfo, holidays, maxHolYr)
+		bandarmology := BuildBandarmology(ctx, h.Repo, tk, analysisDays, sortedDaily, master, autoRetail, retailOverride)
+		t5meta := BuildT5Meta(nowJakarta())
 
 		candles := make([]CandleItem, 0, len(chartDays))
 		for i := range chartDays {
@@ -386,6 +393,8 @@ func (h *Handler) GetAnalysis(w http.ResponseWriter, r *http.Request) {
 				Candles:              candles,
 				AvailableTickerDates: availDates,
 				Cards:                cards,
+				Bandarmology:         bandarmology,
+				T5Meta:               &t5meta,
 			},
 		}, http.StatusOK, "", nil
 	})
