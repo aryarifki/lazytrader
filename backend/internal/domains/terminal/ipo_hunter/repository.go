@@ -197,6 +197,33 @@ func (r *Repository) ListDistinctDailyDates(ctx context.Context) ([]time.Time, e
 	return dates, rows.Err()
 }
 
+// ListAllDailyRows memuat SELURUH baris harian (318 emiten, ±36 ribu baris).
+// Dipakai Explorer: kriteria Advanced memakai anchor "N hari terakhir per
+// emiten" dari seluruh data, bukan dari rentang tanggal yang dipilih.
+func (r *Repository) ListAllDailyRows(ctx context.Context) ([]DayRow, error) {
+	rows, err := r.DB.Query(ctx, `
+		SELECT date_iso, ticker, open::double precision, high::double precision,
+		       low::double precision, close::double precision, prev::double precision,
+		       tavg::double precision, volume, net_volume, buy_brokers, sell_brokers
+		FROM terminal_engine.ipo_hunter_daily
+		ORDER BY ticker ASC, date_iso ASC
+	`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	out := make([]DayRow, 0, 37000)
+	for rows.Next() {
+		d, err := scanDayRow(rows, false)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, d)
+	}
+	return out, rows.Err()
+}
+
 // ListDistinctDailyTickers returns the set of tickers that have >= 1 daily row.
 func (r *Repository) ListDistinctDailyTickers(ctx context.Context) (map[string]struct{}, error) {
 	rows, err := r.DB.Query(ctx, `SELECT DISTINCT ticker FROM terminal_engine.ipo_hunter_daily`)
