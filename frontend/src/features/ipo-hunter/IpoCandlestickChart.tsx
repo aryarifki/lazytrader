@@ -13,6 +13,10 @@ export default function IpoCandlestickChart({
   onSelectDateRange,
   onClearDateRange,
   onAfterIpoClick,
+  quickMode = false,
+  quickRanges = [],
+  onQuickRangeAdd,
+  liveLabel = null,
 }: {
   ticker: string;
   candles: IpoCandle[];
@@ -23,6 +27,12 @@ export default function IpoCandlestickChart({
   onSelectDateRange?: (from: string, to: string) => void;
   onClearDateRange?: () => void;
   onAfterIpoClick?: () => void;
+  /** Quick Mode v100: klik 2 candle = satu rentang baru (maks 10). */
+  quickMode?: boolean;
+  quickRanges?: { id: number; from: string; to: string }[];
+  onQuickRangeAdd?: (from: string, to: string) => void;
+  /** Label candle realtime, mis. "LIVE 16:13". */
+  liveLabel?: string | null;
 }) {
   const [visibleCount, setVisibleCount] = useState<number>(0); // 0 = show all
   const [anchorDate, setAnchorDate] = useState<string | null>(null);
@@ -99,7 +109,35 @@ export default function IpoCandlestickChart({
 
     let markArea: Record<string, unknown> | undefined;
     if (dates.length > 0) {
-      if (anchorDate) {
+      if (quickMode && quickRanges.length > 0) {
+        // Quick Mode: semua rentang ditandai sekaligus (warna bergantian).
+        const paletteQm = [
+          "rgba(59,130,246,0.18)",
+          "rgba(16,185,129,0.18)",
+          "rgba(234,179,8,0.18)",
+          "rgba(168,85,247,0.18)",
+          "rgba(239,68,68,0.18)",
+        ];
+        const data: Record<string, unknown>[] = [];
+        quickRanges.forEach((r, i) => {
+          const lo = dates.find((d) => d >= r.from);
+          const hi = [...dates].reverse().find((d) => d <= r.to);
+          if (!lo || !hi || lo > hi) return;
+          data.push({
+            name: `#${i + 1}`,
+            itemStyle: { color: paletteQm[i % paletteQm.length] },
+            xAxis: lo,
+          }, { xAxis: hi });
+        });
+        if (data.length > 0) {
+          markArea = { silent: true, data: [] };
+          const pairs: Record<string, unknown>[][] = [];
+          for (let i = 0; i < data.length; i += 2) {
+            pairs.push([data[i], data[i + 1]]);
+          }
+          (markArea as { data: unknown }).data = pairs;
+        }
+      } else if (anchorDate) {
         const rawA = anchorDate;
         const rawB = hoverDate || anchorDate;
         const [rawLo, rawHi] = rawA <= rawB ? [rawA, rawB] : [rawB, rawA];
@@ -234,7 +272,7 @@ export default function IpoCandlestickChart({
         },
       ],
     };
-  }, [displayedCandles, ticker, ipoPrice, isDark, anchorDate, hoverDate, mode, selectedFrom, selectedTo]);
+  }, [displayedCandles, ticker, ipoPrice, isDark, anchorDate, hoverDate, mode, selectedFrom, selectedTo, quickMode, quickRanges]);
 
   const onEvents = useMemo(
     () => ({
@@ -250,7 +288,11 @@ export default function IpoCandlestickChart({
         const [from, to] = anchorDate <= clickedDate ? [anchorDate, clickedDate] : [clickedDate, anchorDate];
         setAnchorDate(null);
         setHoverDate(null);
-        onSelectDateRange?.(from, to);
+        if (quickMode) {
+          onQuickRangeAdd?.(from, to);
+        } else {
+          onSelectDateRange?.(from, to);
+        }
       },
       mouseover: (params: { dataIndex?: number }) => {
         if (!anchorDate || typeof params?.dataIndex !== "number") return;
@@ -265,7 +307,7 @@ export default function IpoCandlestickChart({
         }
       },
     }),
-    [displayedCandles, anchorDate, hoverDate, onSelectDateRange]
+    [displayedCandles, anchorDate, hoverDate, onSelectDateRange, quickMode, onQuickRangeAdd]
   );
 
   const showClearDate =
@@ -302,6 +344,17 @@ export default function IpoCandlestickChart({
           >
             {mode === "after" ? "After IPO" : "Periodic"}
           </span>
+          {liveLabel && (
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/40">
+              <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />
+              {liveLabel}
+            </span>
+          )}
+          {quickMode ? (
+            <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/40">
+              Quick Mode · klik 2 candle
+            </span>
+          ) : null}
           {anchorDate ? (
             <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30">
               Pilih akhir (Start: {anchorDate}) · Esc batal

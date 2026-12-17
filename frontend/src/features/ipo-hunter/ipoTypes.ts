@@ -1,5 +1,5 @@
-export type IpoMainView = "analisis" | "list" | "screener";
-export type IpoRightTab = "tx" | "info";
+export type IpoMainView = "analisis" | "list" | "screener" | "explorer";
+export type IpoRightTab = "tx" | "info" | "bandar";
 export type IpoAnalysisMode = "after" | "periodic";
 
 export interface IpoApiResponse<T> {
@@ -253,7 +253,25 @@ export interface IpoAnalysisData {
   candles: IpoCandle[];
   available_ticker_dates?: string[];
   cards?: IpoAnalysisCards;
+  /**
+   * Envelope engine MM Detector Pro (dihitung backend dari entry yang sama):
+   * AI Score + komponen C1..C10, Korelasi, AI Commentary, badge periode
+   * sebelumnya, Big Player/T5, dan kinerja konglomerasi & sektor.
+   */
+  bandarmology?: IpoBandarmology;
+  /** Label bulan transaksi T5 dinamis (v101d). */
+  t5_meta?: IpoT5Meta;
 }
+
+export interface IpoT5Meta {
+  month_label: string;
+  month_short: string;
+  year_prev: number;
+  year_curr: number;
+}
+
+/** Bentuk payload bandarmology identik dengan analisis MM Detector Pro. */
+export type IpoBandarmology = import("../mmd/mmdTypes").MmdAnalysis;
 
 export interface IpoListUnderwriterChip {
   broker: string;
@@ -323,4 +341,73 @@ export interface IpoScreenerData {
   active_col: string;
   sort_key: string;
   sort_dir: number;
+}
+
+// ─────────────────────── Explorer (P2) ───────────────────────
+
+export type IpoExplorerCategory = "normal" | "advanced" | "bigPlayer";
+
+export interface IpoExplorerOption {
+  value: string;
+  label: string;
+}
+
+export interface IpoExplorerAdvancedCriterion {
+  key: string;
+  label: string;
+  description: string;
+  fixed_window?: boolean;
+  n?: number;
+  needs_daily_resume?: boolean;
+  hasil_days?: number;
+}
+
+export interface IpoExplorerNormalCriterion {
+  key: string;
+  label: string;
+  groups: IpoExplorerOption[];
+}
+
+export interface IpoExplorerCriteriaData {
+  advanced: IpoExplorerAdvancedCriterion[];
+  normal: IpoExplorerNormalCriterion[];
+  buckets: { normal: IpoExplorerOption[]; advanced: IpoExplorerOption[] };
+  price_moves: IpoExplorerOption[];
+}
+
+export interface IpoExplorerRow {
+  ticker: string;
+  company_name: string;
+  listing_date: string | null;
+  last_close: number;
+  price_change: number;
+  avg_daily_value: number;
+  result: { label: string; cls: string };
+  detail: string;
+  hasil?: string;
+  days: number;
+}
+
+export interface IpoExplorerData {
+  category: string;
+  criteria: string;
+  total: number;
+  rows: IpoExplorerRow[];
+  note?: string;
+  lo?: string | null;
+  hi?: string | null;
+}
+
+export interface IpoRealtimeData {
+  ticker: string;
+  price: number;
+  prev_close: number;
+  open: number;
+  high: number;
+  low: number;
+  volume: number;
+  change_pct: number;
+  updated_at: string;
+  is_live: boolean;
+  source: string;
 }

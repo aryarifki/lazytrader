@@ -178,6 +178,36 @@ export async function runIpoHunterScreener<T = any>(payload: IpoScreenerPayload)
   return terminalPost<T>("/ipo-hunter/screener", payload);
 }
 
+export interface IpoExplorerParams {
+  category: "normal" | "advanced" | "bigPlayer";
+  criteria?: string;
+  group?: string;
+  bucket?: string;
+  price_move?: string[];
+  lo?: string;
+  hi?: string;
+}
+
+export async function getIpoExplorerCriteria<T = any>(): Promise<T> {
+  return terminalGet<T>("/ipo-hunter/explorer/criteria");
+}
+
+export async function scanIpoExplorer<T = any>(params: IpoExplorerParams): Promise<T> {
+  const sp = new URLSearchParams();
+  sp.append("category", params.category);
+  if (params.criteria) sp.append("criteria", params.criteria);
+  if (params.group) sp.append("group", params.group);
+  if (params.bucket) sp.append("bucket", params.bucket);
+  if (params.price_move?.length) sp.append("price_move", params.price_move.join(","));
+  if (params.lo) sp.append("lo", params.lo);
+  if (params.hi) sp.append("hi", params.hi);
+  return terminalGet<T>(`/ipo-hunter/explorer?${sp.toString()}`);
+}
+
+export async function getIpoRealtimeCandle<T = any>(ticker: string): Promise<T> {
+  return terminalGet<T>(`/ipo-hunter/rt/${encodeURIComponent(ticker)}`);
+}
+
 export async function getStockOwnershipProfile(ticker: string): Promise<StockOwnership | null> {
   try {
     const res = await fetch(`/api/v1/ownership/stock/${encodeURIComponent(ticker)}`, {

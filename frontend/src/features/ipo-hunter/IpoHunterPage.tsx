@@ -1,13 +1,14 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Icon } from "@iconify/react";
-import { getIpoHunterAnalysis, getIpoHunterMeta } from "@/lib/api/terminal";
+import { getIpoHunterAnalysis, getIpoHunterMeta, getIpoRealtimeCandle } from "@/lib/api/terminal";
 import type {
   IpoAnalysisData,
   IpoAnalysisMode,
   IpoApiResponse,
   IpoMainView,
   IpoMeta,
+  IpoRealtimeData,
   IpoRightTab,
 } from "./ipoTypes";
 import IpoAnalysisControls from "./IpoAnalysisControls";
@@ -21,6 +22,10 @@ import IpoRetailActionCard from "./IpoRetailActionCard";
 import IpoListView from "./IpoListView";
 import IpoScreenerView from "./IpoScreenerView";
 import IpoTutorialModal from "./IpoTutorialModal";
+import IpoAIScoreStrip from "./IpoAIScoreStrip";
+import IpoBandarmologyTabs from "./IpoBandarmologyTabs";
+import IpoQuickModeCard, { type IpoQuickRange } from "./IpoQuickModeCard";
+import IpoExplorerView from "./IpoExplorerView";
 
 export default function IpoHunterPage() {
   const [searchParams] = useSearchParams();
@@ -43,6 +48,14 @@ export default function IpoHunterPage() {
 
   const [analysis, setAnalysis] = useState<IpoAnalysisData | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
+
+  // Quick Mode multi-rentang (v100)
+  const [quickMode, setQuickMode] = useState<boolean>(false);
+  const [quickRanges, setQuickRanges] = useState<IpoQuickRange[]>([]);
+  const quickIdRef = useRef<number>(0);
+
+  // Candle realtime (polling 2 menit pada jam bursa)
+  const [rtCandle, setRtCandle] = useState<IpoRealtimeData | null>(null);
 
   // Load meta once on mount
   useEffect(() => {
@@ -103,6 +116,108 @@ export default function IpoHunterPage() {
     };
   }, [selectedTicker, mode, dateFrom, dateTo, autoRetail, retailOverride, mainView]);
 
+  // ── Candle realtime: hanya pada jam bursa (09:00–16:30 WIB), interval 2 menit
+  useEffect(() => {
+    if (!selectedTicker || mainView !== "analisis") return;
+    let cancelled = false;
+    let timer: number | undefined;
+
+    const wibNow = () => new Date(Date.now() + (7 * 60 + new Date().getTimezoneOffset()) * 60000);
+    const inMarketHours = () => {
+      const d = wibNow();
+      const m = d.getHours() * 60 + d.getMinutes();
+      return m >= 9 * 60 && m <= 16 * 60 + 30;
+    };
+
+    const tick = () => {
+      getIpoRealtimeCandle<IpoApiResponse<IpoRealtimeData>>(selectedTicker)
+        .then((res) => {
+          if (!cancelled) setRtCandle(res.data);
+        })
+        .catch(() => {
+          if (!cancelled) setRtCandle(null);
+        });
+    };
+
+    if (inMarketHours()) {
+      tick();
+      timer = window.setInterval(tick, 120_000);
+    } else {
+      setRtCandle(null);
+    }
+    return () => {
+      cancelled = true;
+      if (timer) window.clearInterval(timer);
+    };
+  }, [selectedTicker, mainView]);
+
+  // Candle live ditempel HANYA di array chart (tidak masuk data analisis/AI).
+  const candlesWithLive = useMemo(() => {
+    const base = analysis?.candles || [];
+    if (!rtCandle?.is_live || !rtCandle.price || base.length === 0) return base;
+    const now = new Date(Date.now() + (7 * 60 + new Date().getTimezoneOffset()) * 60000);
+    const mm = String(now.getMonth() + 1).padStart(2, "0");
+    const dd = String(now.getDate()).padStart(2, "0");
+    const iso = `${now.getFullYear()}-${mm}-${dd}`;
+    if (base[base.length - 1].date >= iso) return base;
+    return [
+      ...base,
+      {
+        date: iso,
+        open: rtCandle.open || rtCandle.price,
+        high: rtCandle.high || rtCandle.price,
+        low: rtCandle.low || rtCandle.price,
+        close: rtCandle.price,
+        prev: rtCandle.prev_close || null,
+        tavg: null,
+        volume: rtCandle.volume || null,
+        net_volume: 0,
+      },
+    ];
+  }, [analysis, rtCandle]);
+
+  // ── Quick Mode multi-rentang (v100): maks 10 periode
+  const addQuickRange = useCallback(
+    (from: string, to: string) => {
+      if (quickRanges.length >= 10) {
+        setTickerError("Maksimal 10 periode di Quick Mode. Hapus salah satu periode dulu.");
+        return;
+      }
+      const id = ++quickIdRef.current;
+      setQuickRanges((prev) => [...prev, { id, from, to, loading: true } as IpoQuickRange]);
+      getIpoHunterAnalysis<IpoApiResponse<IpoAnalysisData>>(selectedTicker, {
+        mode: "periodic",
+        date_from: from,
+        date_to: to,
+      })
+        .then((res) =>
+          setQuickRanges((cur) =>
+            cur.map((x) => (x.id === id ? { ...x, loading: false, analysis: res.data.bandarmology } : x))
+          )
+        )
+        .catch(() =>
+          setQuickRanges((cur) => cur.map((x) => (x.id === id ? { ...x, loading: false } : x)))
+        );
+    },
+    [quickRanges.length, selectedTicker]
+  );
+
+  const deleteQuickRange = (id: number) => setQuickRanges((prev) => prev.filter((r) => r.id !== id));
+  const clearQuickRanges = () => setQuickRanges([]);
+  const openQuickRangeInClassic = (id: number) => {
+    const r = quickRanges.find((x) => x.id === id);
+    if (!r) return;
+    setMode("periodic");
+    setDateFrom(r.from);
+    setDateTo(r.to);
+    setQuickMode(false);
+  };
+
+  // Ganti emiten = daftar periode dikosongkan (perilaku v100).
+  useEffect(() => {
+    setQuickRanges([]);
+  }, [selectedTicker]);
+
   const ipoTickerSet = useMemo(() => {
     const s = new Set<string>();
     (meta?.tickers || []).forEach((t) => s.add(t.ticker));
@@ -154,6 +269,7 @@ export default function IpoHunterPage() {
                 ["analisis", "Analisis", "ph:chart-line-up-duotone"],
                 ["list", "IPO List", "ph:table-duotone"],
                 ["screener", "IPO Screener", "ph:funnel-duotone"],
+                ["explorer", "Explorer", "ph:radar-duotone"],
               ] as const
             ).map(([v, lbl, ico]) => (
               <button
@@ -210,6 +326,18 @@ export default function IpoHunterPage() {
         />
       )}
 
+      {/* VIEW 4: EXPLORER (Normal / Advanced / Big Player) */}
+      {mainView === "explorer" && (
+        <IpoExplorerView
+          meta={meta}
+          onOpenTicker={(tk) => {
+            setSelectedTicker(tk);
+            setTickerInput(tk);
+            setMainView("analisis");
+          }}
+        />
+      )}
+
       {/* VIEW 1: ANALISIS */}
       {mainView === "analisis" && (
         <div className="space-y-4">
@@ -243,10 +371,22 @@ export default function IpoHunterPage() {
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
                 {/* LEFT COLUMN (7/12): Candlestick + Dual Donut + Top Buyer/Seller */}
                 <div className="lg:col-span-7 space-y-4">
+                  <IpoAIScoreStrip data={analysis.bandarmology} period={analysis.period} />
+
                   <IpoCandlestickChart
                     ticker={selectedTicker}
-                    candles={analysis.candles || []}
+                    candles={candlesWithLive}
                     ipoPrice={infoCard?.ipo_price}
+                    quickMode={quickMode}
+                    quickRanges={quickRanges}
+                    onQuickRangeAdd={addQuickRange}
+                    liveLabel={
+                      rtCandle?.is_live
+                        ? `LIVE ${rtCandle.updated_at}`
+                        : rtCandle?.updated_at
+                          ? `EOD ${rtCandle.updated_at}`
+                          : null
+                    }
                     mode={mode}
                     selectedFrom={dateFrom}
                     selectedTo={dateTo}
@@ -267,6 +407,38 @@ export default function IpoHunterPage() {
                     onAfterIpoClick={() => setMode("after")}
                   />
 
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setQuickMode((v) => !v)}
+                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-bold border transition cursor-pointer ${
+                        quickMode
+                          ? "bg-amber-500/15 border-amber-500/60 text-amber-700 dark:text-amber-400"
+                          : "bg-[var(--md-sys-color-surface-container)] border-[var(--md-sys-color-outline-variant)] text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]"
+                      }`}
+                      title="Quick Mode: klik 2 candle untuk menambah periode (maks 10)"
+                    >
+                      <Icon icon="ph:lightning-duotone" width="14" />
+                      {quickMode ? "Quick Mode AKTIF" : "Quick Mode"}
+                    </button>
+                    {rtCandle ? (
+                      <span className="text-[10px] font-mono text-[var(--md-sys-color-on-surface-variant)]">
+                        RT {rtCandle.ticker} {rtCandle.price ? rtCandle.price.toLocaleString("id-ID") : "—"}
+                        {rtCandle.change_pct ? ` (${rtCandle.change_pct > 0 ? "+" : ""}${rtCandle.change_pct}%)` : ""}
+                        {rtCandle.is_live ? " · live" : " · EOD"}
+                      </span>
+                    ) : null}
+                  </div>
+
+                  {quickMode || quickRanges.length > 0 ? (
+                    <IpoQuickModeCard
+                      ranges={quickRanges}
+                      onDelete={deleteQuickRange}
+                      onOpenClassic={openQuickRangeInClassic}
+                      onClear={clearQuickRanges}
+                    />
+                  ) : null}
+
                   <BuyerSellerDonutCard data={cards?.buyer_seller_pie} />
 
                   <IpoTopBuyerSellerCard tbs={cards?.top_buyer_seller} />
@@ -279,6 +451,7 @@ export default function IpoHunterPage() {
                       [
                         ["tx", "Transaction"],
                         ["info", "Info"],
+                        ["bandar", "Bandarmologi"],
                       ] as const
                     ).map(([t, lbl]) => (
                       <button
@@ -298,6 +471,17 @@ export default function IpoHunterPage() {
 
                   {rightTab === "info" ? (
                     <IpoInfoTab infoCard={infoCard} ticker={selectedTicker} />
+                  ) : rightTab === "bandar" ? (
+                    <IpoBandarmologyTabs
+                      data={analysis.bandarmology}
+                      t5meta={analysis.t5_meta}
+                      ticker={selectedTicker}
+                      onSelectTicker={selectTicker}
+                      autoRetail={autoRetail}
+                      onToggleAutoRetail={() => setAutoRetail((a) => !a)}
+                      retailOverride={retailOverride}
+                      onRetailOverrideChange={setRetailOverride}
+                    />
                   ) : (
                     <div className="space-y-4">
                       <IpoUnderwriterCard uwCard={cards?.underwriter_card} ticker={selectedTicker} />
