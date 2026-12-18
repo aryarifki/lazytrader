@@ -10,9 +10,18 @@ type Mode string
 
 const (
 	ModeDryRun Mode = "dry-run"
-	ModeShadow Mode = "shadow" // reserved for Tahap 2
+	ModeShadow Mode = "shadow"
 	ModeActive Mode = "active"
 )
+
+// Target resolves the schema-qualified table for a write. Shadow mode writes
+// only to ingestion_shadow.*; active mode keeps the production tables.
+func Target(mode Mode, table string) string {
+	if mode == ModeShadow {
+		return "ingestion_shadow." + table
+	}
+	return "public." + table
+}
 
 // Config holds ingestion runtime configuration (no credentials are logged).
 type Config struct {

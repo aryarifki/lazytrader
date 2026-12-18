@@ -30,9 +30,6 @@ func main() {
 	if *dryRun {
 		cfg.Mode = ingestion.ModeDryRun
 	}
-	if cfg.Mode == ingestion.ModeShadow {
-		log.Fatalf("mode shadow belum tersedia (Tahap 2)")
-	}
 
 	var selectedDate time.Time
 	if *dateFlag != "" {
@@ -113,18 +110,21 @@ func runIDX(ctx context.Context, db *pgxpool.Pool, cfg ingestion.Config, selecte
 			continue
 		}
 		fetchedAt := time.Now().UTC()
-		rows, err := ingestion.WritePrices(ctx, db, date, daily.Prices, fetchedAt)
+		pricesTarget := ingestion.Target(cfg.Mode, "prices")
+		brokerTarget := ingestion.Target(cfg.Mode, "idx_broker_summary")
+		indexTarget := ingestion.Target(cfg.Mode, "idx_index_summary")
+		rows, err := ingestion.WritePrices(ctx, db, pricesTarget, date, daily.Prices, fetchedAt)
 		if err != nil {
 			run.Finish(ctx, db, 0, "failed", map[string]any{"error": err.Error()})
 			log.Printf("[IDX] prices write error: %v", err)
 			continue
 		}
-		if n, err := ingestion.WriteIdxBrokerSummary(ctx, db, date, daily.Brokers, fetchedAt); err != nil {
+		if n, err := ingestion.WriteIdxBrokerSummary(ctx, db, brokerTarget, date, daily.Brokers, fetchedAt); err != nil {
 			log.Printf("[IDX] broker summary write error: %v", err)
 		} else {
 			rows += n
 		}
-		if n, err := ingestion.WriteIdxIndexSummary(ctx, db, date, daily.Indexes, fetchedAt); err != nil {
+		if n, err := ingestion.WriteIdxIndexSummary(ctx, db, indexTarget, date, daily.Indexes, fetchedAt); err != nil {
 			log.Printf("[IDX] index summary write error: %v", err)
 		} else {
 			rows += n
@@ -193,13 +193,29 @@ func runCTS(ctx context.Context, db *pgxpool.Pool, cfg ingestion.Config, selecte
 			log.Printf("[CTS] ledger error: %v", err)
 			continue
 		}
-		written, err := cts.WriteDay(ctx, db, day, time.Now().UTC())
+		written, err := cts.WriteDay(ctx, db, ingestion.Target(cfg.Mode, "broker_activity"), day, time.Now().UTC())
 		if err != nil {
 			run.Finish(ctx, db, 0, "failed", map[string]any{"error": err.Error()})
 			log.Printf("[CTS] write error: %v", err)
 			continue
 		}
-		run.Finish(ctx, db, written, "ok", map[string]any{"file": f.Name, "tickers": len(day.Tickers())})
-		log.Printf("[CTS] %s wrote %d rows", day.Date.Format("2006-01-02"), written)
+		// Catat durasi + coverage emiten aktif yang bertransaksi hari itu.
+		coverage := float64(0)
+		var traded, coveredTmp int
+		_ = db.QueryRow(ctx, `
+			SELECT count(*) FILTER (WHERE p.volume>0 AND p.value>0),
+			       count(*) FILTER (WHERE p.volume>0 AND p.value>0 AND c.ticker IS NOT NULL)
+			FROM public.prices p
+			LEFT JOIN (SELECT DISTINCT unnest($2::varchar[]) AS ticker) c ON c.ticker=p.ticker
+			WHERE p.date=$1`, tradeDate, day.Tickers()).Scan(&traded, &coveredTmp)
+		if traded > 0 {
+			coverage = float64(coveredTmp) / float64(traded) * 100
+		}
+		run.Finish(ctx, db, written, "ok", map[string]any{
+			"file": f.Name, "tickers": len(day.Tickers()),
+			"duration_ms":    time.Since(fetchStart).Milliseconds(),
+			"traded_tickers": traded, "coverage_pct": coverage,
+		})
+		log.Printf("[CTS] %s wrote %d rows coverage=%.2f%%", day.Date.Format("2006-01-02"), written, coverage)
 	}
 }
