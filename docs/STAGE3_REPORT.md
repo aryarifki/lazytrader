@@ -75,7 +75,43 @@ hanya sebagai pembanding diagnostik, bukan jalur produksi LazyTrader.
 
 ## Hasil pengukuran cakupan
 
-_(diisi dari artefak `reports/parity/stockbit_*.json` setelah run selesai)_
+### Run prioritas (mode shadow, 17 Des)
+
+| Metrik | Nilai |
+|---|---|
+| Emiten diupayakan | 81 (prioritas) |
+| Berlabel | 14 (**17,28%**) |
+| Baris broker_activity | 563 (`source='stockbit'` di `ingestion_shadow.broker_activity`), 14 baris `broker_flow` |
+| Request terpakai | 282 |
+| Kuota tersisa | 1.039 dari 1.350 |
+| Silent throttle terdeteksi | 0 |
+| Rotasi sesi | 269 |
+| Durasi | 408 s (≈6,8 menit) |
+| Stop reason | — (tidak kena cap) |
+
+### Bukti produksi 17 Des (mengapa cakupan rendah)
+
+`public.broker_activity` tanggal 2026-12-17 berisi **nol** baris Stockbit
+(hanya 18.616 baris `source='cts'`; tidak ada `source IS NULL`). Artinya
+sumber Stockbit memang sedang gagal/empty di hari itu — coverage 14/81
+mencerminkan kondisi upstream, bukan kegagalan parser Go (BBCA hari yang
+sama mengembalikan 37 buyer/27 seller via endpoint yang sama).
+
+### Feasibility seluruh ±837 emiten
+
+Estimasi dari run terukur (282 request untuk 81 emiten = 3,48 request/emiten
+kondisi upstream empty):
+
+| Kondisi | Request/emiten | Untuk 837 emiten | Muat di cap 1.350? |
+|---|---|---|---|
+| marketdetectors sukses | ~1 | ~837 | **ya** |
+| upstream empty/throttled | ~3,48 | ~2.913 | **tidak** — guard berhenti aman |
+
+Sapuan label satu hari **muat di cap hanya saat marketdetectors sehat**. Saat
+silent throttle, kuota habis sekitar emiten ke-387 dan guard berhenti aman
+dengan `stop_reason` + sisa kuota tercatat. Rekomendasi: jalankan sapuan
+penuh hanya di jendela sehat, dan jangan gabungkan dengan backfill hari
+yang sama (reserve 850 tetap melindungi role `daily`).
 
 ## Cara menjalankan ulang
 
