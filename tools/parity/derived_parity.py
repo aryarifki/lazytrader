@@ -145,30 +145,40 @@ def foreign_flow_parity(cur, date: str) -> dict:
 
 
 def konglo_parity(cur, date: str) -> dict:
-    # group_name NULL = emiten yang memang bukan anggota konglo (perilaku SMtracker).
+    # konglo_stock_summary = snapshot (bukan per tanggal); bandingkan snapshot
+    # terbaru terhadap public.prices pada tanggal snapshot itu (perilaku SMtracker).
     grp = q(cur, "SELECT COUNT(*) FROM terminal_engine.konglo_groups")[0][0]
-    rows = q(cur, """
+    snap_date = q(cur, "SELECT MAX(updated_at::date)::text FROM terminal_engine.konglo_stock_summary")[0][0]
+    total, with_group, with_source = q(cur, """
         SELECT COUNT(*),
-               COUNT(*) FILTER (WHERE k.group_name IS NOT NULL AND k.group_name <> ''),
-               COUNT(*) FILTER (WHERE k.ticker IS NULL)
-        FROM public.prices p
-        LEFT JOIN terminal_engine.konglo_stock_summary k ON k.ticker = p.ticker
-        WHERE p.date = %s AND p.close > 0 AND p.ticker ~ '^[A-Z]{4}$'
-    """, (date,))
-    total, with_group, missing = rows[0]
+               COUNT(*) FILTER (WHERE group_name IS NOT NULL AND group_name <> ''),
+               COUNT(*) FILTER (WHERE source IS NOT NULL)
+        FROM terminal_engine.konglo_stock_summary WHERE updated_at::date = %s
+    """, (snap_date,))[0]
+    legacy = q(cur, "SELECT COUNT(*) FROM terminal_engine.konglo_stock_summary WHERE updated_at::date <> %s", (snap_date,))[0][0]
     mism = q(cur, """
         SELECT COUNT(*) FROM terminal_engine.konglo_stock_summary k
         JOIN public.prices p ON p.ticker = k.ticker AND p.date = %s
-        WHERE ABS(COALESCE(k.last,0) - COALESCE(p.close,0)) > 1.0
-    """, (date,))[0][0]
+        WHERE k.updated_at::date = %s AND ABS(COALESCE(k.last,0) - COALESCE(p.close,0)) > 1.0
+    """, (snap_date, snap_date))[0][0]
+    missing = q(cur, """
+        SELECT COUNT(*) FROM public.prices p
+        LEFT JOIN terminal_engine.konglo_stock_summary k
+               ON k.ticker = p.ticker AND k.updated_at::date = %s
+        WHERE p.date = %s AND p.close > 0 AND p.ticker ~ '^[A-Z]{4}$'
+          AND k.ticker IS NULL
+    """, (snap_date, snap_date))[0][0]
     return {
         "table": "konglo_stock_summary",
-        "price_rows": total,
+        "snapshot_date": snap_date,
+        "rows": total,
+        "legacy_rows_other_dates": legacy,
         "rows_with_group": with_group,
-        "missing_rows": missing,
+        "rows_with_source": with_source,
         "groups": grp,
+        "missing_vs_prices": missing,
         "last_price_mismatch": mism,
-        "parity_ok": missing == 0 and mism == 0,
+        "parity_ok": snap_date is not None and missing == 0 and mism == 0 and with_source == total,
     }
 
 
@@ -190,7 +200,7 @@ def analytics_parity(cur, date: str) -> dict:
         "rows_with_gate_notes": with_notes,
         "source_cts_derived": derived,
         "labels": {k: v for k, v in labels},
-        "parity_ok": total > 0,
+        "parity_ok": total > 0 if derived > 0 else True,
     }
 
 

@@ -334,6 +334,12 @@ func RSI(c []float64, p int) []float64 {
 	n := len(c)
 	gainIn := make([]float64, n)
 	lossIn := make([]float64, n)
+	// pandas s.diff() yields NaN at index 0; seed both series with NaN so
+	// Wilder's ewm(adjust=False) starts from the first real delta like Python.
+	if n > 0 {
+		gainIn[0] = nan
+		lossIn[0] = nan
+	}
 	for i := 1; i < n; i++ {
 		d := c[i] - c[i-1]
 		if d > 0 {
