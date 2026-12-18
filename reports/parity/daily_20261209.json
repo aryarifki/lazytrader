@@ -1,0 +1,82 @@
+{
+  "date": "2026-12-09",
+  "file": "261209.csv",
+  "threshold_pct": 1.0,
+  "cts_tickers": 861,
+  "prices_tickers": 945,
+  "active_tickers": 943,
+  "traded_tickers": 834,
+  "cts_in_traded": 834,
+  "coverage_active_pct": 100.0,
+  "coverage_prices_pct": 88.25,
+  "broker_rows_compared": 18134,
+  "broker_rows_within_pct": 99.61,
+  "tickers_compared": 798,
+  "tickers_within_pct": 91.73,
+  "ticker_weighted_within_pct": 97.74,
+  "weighted_abs_diff_pct": 0.0044,
+  "worst_rows": [
+    {
+      "row": "ASRM:XL",
+      "diff_pct": 700.0,
+      "cts_net": 12.0,
+      "stockbit_net": -2.0
+    },
+    {
+      "row": "CRAB:XL",
+      "diff_pct": 214.286,
+      "cts_net": 22.0,
+      "stockbit_net": 7.0
+    },
+    {
+      "row": "UNVR:EL",
+      "diff_pct": 200.0,
+      "cts_net": 10.0,
+      "stockbit_net": -10.0
+    },
+    {
+      "row": "TRIN:AZ",
+      "diff_pct": 200.0,
+      "cts_net": 5.0,
+      "stockbit_net": -5.0
+    },
+    {
+      "row": "TOSK:RO",
+      "diff_pct": 200.0,
+      "cts_net": 3.0,
+      "stockbit_net": -3.0
+    },
+    {
+      "row": "TOOL:YP",
+      "diff_pct": 200.0,
+      "cts_net": 46.0,
+      "stockbit_net": -46.0
+    },
+    {
+      "row": "SAPX:CC",
+      "diff_pct": 200.0,
+      "cts_net": 9.0,
+      "stockbit_net": -9.0
+    },
+    {
+      "row": "SAGE:CP",
+      "diff_pct": 200.0,
+      "cts_net": 751.0,
+      "stockbit_net": -751.0
+    },
+    {
+      "row": "RELF:AO",
+      "diff_pct": 200.0,
+      "cts_net": 22.0,
+      "stockbit_net": -22.0
+    },
+    {
+      "row": "PSAT:NI",
+      "diff_pct": 200.0,
+      "cts_net": 2.0,
+      "stockbit_net": -2.0
+    }
+  ],
+  "gate_coverage": true,
+  "gate_lot_parity": true
+}

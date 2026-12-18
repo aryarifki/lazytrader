@@ -1,0 +1,110 @@
+{
+  "date": "2026-10-02",
+  "file": "261002.csv",
+  "shadow_rows_written": 856,
+  "decision_threshold_pct": 90.0,
+  "note": "foreign_signal/conclusion_flow pada jalur backfill Stockbit umumnya NULL; conclusion_* dibandingkan sebagai token, bukan byte-identik. avg5 server-side tidak direproduksi \u2014 fallback avg5=top5 dipakai.",
+  "examples": [
+    {
+      "ticker": "ABDA",
+      "field": "bandar_signal",
+      "cts": "STRONG_ACCUMULATION",
+      "stockbit": "ACCUMULATION"
+    },
+    {
+      "ticker": "ABDA",
+      "field": "bandar_signal_score",
+      "cts": 2,
+      "stockbit": 1
+    },
+    {
+      "ticker": "ABDA",
+      "field": "conclusion_broker",
+      "cts": "strong accumulation",
+      "stockbit": "accumulation"
+    },
+    {
+      "ticker": "ACES",
+      "field": "bandar_signal",
+      "cts": "DISTRIBUTION",
+      "stockbit": "STRONG_DISTRIBUTION"
+    },
+    {
+      "ticker": "ACES",
+      "field": "bandar_signal_score",
+      "cts": -1,
+      "stockbit": -2
+    },
+    {
+      "ticker": "ACES",
+      "field": "conclusion_broker",
+      "cts": "distribution",
+      "stockbit": "strong distribution"
+    },
+    {
+      "ticker": "ACRO",
+      "field": "bandar_signal",
+      "cts": "DISTRIBUTION",
+      "stockbit": "STRONG_DISTRIBUTION"
+    },
+    {
+      "ticker": "ACRO",
+      "field": "bandar_signal_score",
+      "cts": -1,
+      "stockbit": -2
+    },
+    {
+      "ticker": "ACRO",
+      "field": "conclusion_broker",
+      "cts": "distribution",
+      "stockbit": "strong distribution"
+    },
+    {
+      "ticker": "ACST",
+      "field": "bandar_signal",
+      "cts": "NEUTRAL",
+      "stockbit": "DISTRIBUTION"
+    },
+    {
+      "ticker": "ACST",
+      "field": "bandar_signal_score",
+      "cts": 0,
+      "stockbit": -1
+    },
+    {
+      "ticker": "ACST",
+      "field": "conclusion_broker",
+      "cts": "neutral",
+      "stockbit": "distribution"
+    }
+  ],
+  "stockbit_tickers": 962,
+  "derived_tickers": 856,
+  "per_signal": {
+    "bandar_signal": {
+      "compared": 828,
+      "agree": 467,
+      "agreement_pct": 56.4
+    },
+    "bandar_signal_score": {
+      "compared": 828,
+      "agree": 467,
+      "agreement_pct": 56.4
+    },
+    "foreign_signal": {
+      "compared": 828,
+      "agree": 1,
+      "agreement_pct": 0.12
+    },
+    "conclusion_broker": {
+      "compared": 828,
+      "agree": 466,
+      "agreement_pct": 56.28
+    },
+    "conclusion_flow": {
+      "compared": 828,
+      "agree": 0,
+      "agreement_pct": 0.0
+    }
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "date": "2026-12-17",
+  "file": "261217.csv",
+  "threshold_pct": 1.0,
+  "cts_tickers": 863,
+  "prices_tickers": 946,
+  "active_tickers": 943,
+  "traded_tickers": 837,
+  "cts_in_traded": 837,
+  "coverage_active_pct": 100.0,
+  "coverage_prices_pct": 88.48,
+  "broker_rows_compared": 17854,
+  "broker_rows_within_pct": 100.0,
+  "tickers_compared": 860,
+  "tickers_within_pct": 100.0,
+  "ticker_weighted_within_pct": 100.0,
+  "weighted_abs_diff_pct": 0.0,
+  "worst_rows": [
+    {
+      "row": "ZYRX:YP",
+      "diff_pct": 0.0,
+      "cts_net": -78.0,
+      "stockbit_net": -78.0
+    },
+    {
+      "row": "ZYRX:XL",
+      "diff_pct": 0.0,
+      "cts_net": 93.0,
+      "stockbit_net": 93.0
+    },
+    {
+      "row": "ZYRX:XC",
+      "diff_pct": 0.0,
+      "cts_net": 24.0,
+      "stockbit_net": 24.0
+    },
+    {
+      "row": "ZYRX:XA",
+      "diff_pct": 0.0,
+      "cts_net": 2.0,
+      "stockbit_net": 2.0
+    },
+    {
+      "row": "ZYRX:RO",
+      "diff_pct": 0.0,
+      "cts_net": -33.0,
+      "stockbit_net": -33.0
+    },
+    {
+      "row": "ZYRX:PD",
+      "diff_pct": 0.0,
+      "cts_net": -71.0,
+      "stockbit_net": -71.0
+    },
+    {
+      "row": "ZYRX:NI",
+      "diff_pct": 0.0,
+      "cts_net": 482.0,
+      "stockbit_net": 482.0
+    },
+    {
+      "row": "ZYRX:LG",
+      "diff_pct": 0.0,
+      "cts_net": -100.0,
+      "stockbit_net": -100.0
+    },
+    {
+      "row": "ZYRX:KK",
+      "diff_pct": 0.0,
+      "cts_net": 19.0,
+      "stockbit_net": 19.0
+    },
+    {
+      "row": "ZYRX:KI",
+      "diff_pct": 0.0,
+      "cts_net": 11.0,
+      "stockbit_net": 11.0
+    }
+  ],
+  "gate_coverage": true,
+  "gate_lot_parity": true
+}

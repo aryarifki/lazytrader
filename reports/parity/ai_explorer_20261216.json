@@ -1,0 +1,9 @@
+{
+  "date": "2026-12-16",
+  "tickers": 60,
+  "score_shifted_tickers": 0,
+  "bucket_changed_tickers": 0,
+  "mean_abs_score_delta": 0,
+  "details": null,
+  "note": "CTS broker maps from ingestion_shadow (net lot derived); production maps unchanged; GroupPerf/T5 nil (C4=0)."
+}

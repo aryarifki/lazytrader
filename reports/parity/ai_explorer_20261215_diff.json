@@ -1,0 +1,9 @@
+{
+  "date": "2026-12-15",
+  "tickers": 15,
+  "score_shifted_tickers": 0,
+  "bucket_changed_tickers": 0,
+  "mean_abs_score_delta": 0,
+  "details": null,
+  "note": "Both sides use identical OHLCV candles from mmd_daily_candles; only that day's broker maps differ (Stockbit public.broker_activity net lot vs CTS ingestion_shadow gross-\u003enet). GroupPerf/T5 nil (C4=0)."
+}

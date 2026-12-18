@@ -1,0 +1,82 @@
+{
+  "date": "2026-12-10",
+  "file": "261210.csv",
+  "threshold_pct": 1.0,
+  "cts_tickers": 854,
+  "prices_tickers": 945,
+  "active_tickers": 943,
+  "traded_tickers": 830,
+  "cts_in_traded": 829,
+  "coverage_active_pct": 99.88,
+  "coverage_prices_pct": 87.72,
+  "broker_rows_compared": 2962,
+  "broker_rows_within_pct": 99.43,
+  "tickers_compared": 133,
+  "tickers_within_pct": 87.97,
+  "ticker_weighted_within_pct": 96.24,
+  "weighted_abs_diff_pct": 0.0083,
+  "worst_rows": [
+    {
+      "row": "DKHH:EP",
+      "diff_pct": 200.0,
+      "cts_net": 2.0,
+      "stockbit_net": -2.0
+    },
+    {
+      "row": "DEFI:PD",
+      "diff_pct": 200.0,
+      "cts_net": 121.0,
+      "stockbit_net": -121.0
+    },
+    {
+      "row": "COIN:XA",
+      "diff_pct": 200.0,
+      "cts_net": 47.0,
+      "stockbit_net": -47.0
+    },
+    {
+      "row": "COIN:GR",
+      "diff_pct": 200.0,
+      "cts_net": 96.0,
+      "stockbit_net": -96.0
+    },
+    {
+      "row": "BPTR:KI",
+      "diff_pct": 200.0,
+      "cts_net": 6.0,
+      "stockbit_net": -6.0
+    },
+    {
+      "row": "BINA:YP",
+      "diff_pct": 200.0,
+      "cts_net": 1.0,
+      "stockbit_net": -1.0
+    },
+    {
+      "row": "BESS:CC",
+      "diff_pct": 200.0,
+      "cts_net": 6.0,
+      "stockbit_net": -6.0
+    },
+    {
+      "row": "BEKS:RO",
+      "diff_pct": 200.0,
+      "cts_net": 5.0,
+      "stockbit_net": -5.0
+    },
+    {
+      "row": "BBYB:AK",
+      "diff_pct": 200.0,
+      "cts_net": 99.0,
+      "stockbit_net": -99.0
+    },
+    {
+      "row": "ARTO:ZP",
+      "diff_pct": 200.0,
+      "cts_net": 130.0,
+      "stockbit_net": -130.0
+    }
+  ],
+  "gate_coverage": true,
+  "gate_lot_parity": true
+}

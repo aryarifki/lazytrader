@@ -1,0 +1,82 @@
+{
+  "date": "2026-12-08",
+  "file": "261208.csv",
+  "threshold_pct": 1.0,
+  "cts_tickers": 860,
+  "prices_tickers": 944,
+  "active_tickers": 943,
+  "traded_tickers": 832,
+  "cts_in_traded": 832,
+  "coverage_active_pct": 100.0,
+  "coverage_prices_pct": 88.14,
+  "broker_rows_compared": 16636,
+  "broker_rows_within_pct": 99.48,
+  "tickers_compared": 760,
+  "tickers_within_pct": 89.74,
+  "ticker_weighted_within_pct": 96.58,
+  "weighted_abs_diff_pct": 0.0126,
+  "worst_rows": [
+    {
+      "row": "PANR:XL",
+      "diff_pct": 250.0,
+      "cts_net": 7.0,
+      "stockbit_net": 2.0
+    },
+    {
+      "row": "WIFI:CD",
+      "diff_pct": 200.0,
+      "cts_net": 1.0,
+      "stockbit_net": -1.0
+    },
+    {
+      "row": "WAPO:DR",
+      "diff_pct": 200.0,
+      "cts_net": 185.0,
+      "stockbit_net": -185.0
+    },
+    {
+      "row": "VOKS:BQ",
+      "diff_pct": 200.0,
+      "cts_net": 15.0,
+      "stockbit_net": -15.0
+    },
+    {
+      "row": "TNCA:MG",
+      "diff_pct": 200.0,
+      "cts_net": 13.0,
+      "stockbit_net": -13.0
+    },
+    {
+      "row": "TMAS:RO",
+      "diff_pct": 200.0,
+      "cts_net": 2.0,
+      "stockbit_net": -2.0
+    },
+    {
+      "row": "TARA:DH",
+      "diff_pct": 200.0,
+      "cts_net": 34.0,
+      "stockbit_net": -34.0
+    },
+    {
+      "row": "TAPG:KK",
+      "diff_pct": 200.0,
+      "cts_net": 1.0,
+      "stockbit_net": -1.0
+    },
+    {
+      "row": "SPRE:BQ",
+      "diff_pct": 200.0,
+      "cts_net": 3.0,
+      "stockbit_net": -3.0
+    },
+    {
+      "row": "SNLK:CC",
+      "diff_pct": 200.0,
+      "cts_net": 6.0,
+      "stockbit_net": -6.0
+    }
+  ],
+  "gate_coverage": true,
+  "gate_lot_parity": true
+}
