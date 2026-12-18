@@ -1,5 +1,7 @@
 package mmd
 
+import "github.com/aryarifki/lazytrader/backend/internal/core/freshness"
+
 // TickerMetaSummary matches GET /api/v1/terminal/mmd/tickers items.
 type TickerMetaSummary struct {
 	Ticker        string   `json:"ticker"`
@@ -10,6 +12,7 @@ type TickerMetaSummary struct {
 	LastVolume    *int64   `json:"last_volume"`
 	LastTavg      *float64 `json:"last_tavg"`
 	LastNetVolume *int64   `json:"last_net_volume"`
+	Freshness     *freshness.Info `json:"freshness,omitempty"`
 }
 
 // TickerMetaFull represents all columns of terminal_engine.mmd_tickers_meta.

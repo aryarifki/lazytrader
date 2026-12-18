@@ -1,0 +1,81 @@
+{
+  "date": "2026-12-15",
+  "file": "cts_261215.csv",
+  "threshold_pct": 1.0,
+  "cts_tickers": 861,
+  "stockbit_tickers": 833,
+  "tickers_compared": 475,
+  "tickers_within_threshold": 415,
+  "ticker_coverage_pct": 57.02,
+  "ticker_agreement_pct": 87.37,
+  "ticker_weighted_within_pct": 99.16,
+  "mean_ticker_weighted_diff_pct": 0.039,
+  "broker_rows_compared": 14696,
+  "broker_rows_within_pct": 99.49,
+  "weighted_abs_diff_pct": 0.0105,
+  "median_row_diff_pct": 0.0,
+  "stockbit_value_only_rows": 4668,
+  "missing_in_stockbit": 28,
+  "worst_rows": [
+    {
+      "row": "AREA:KI",
+      "diff_pct": 200.0,
+      "cts_net": 12.0,
+      "stockbit_net": -12.0
+    },
+    {
+      "row": "ARII:EP",
+      "diff_pct": 200.0,
+      "cts_net": 1.0,
+      "stockbit_net": -1.0
+    },
+    {
+      "row": "ASLI:LS",
+      "diff_pct": 200.0,
+      "cts_net": 11.0,
+      "stockbit_net": -11.0
+    },
+    {
+      "row": "BIKE:BQ",
+      "diff_pct": 200.0,
+      "cts_net": 5.0,
+      "stockbit_net": -5.0
+    },
+    {
+      "row": "BKSL:HD",
+      "diff_pct": 200.0,
+      "cts_net": 1042.0,
+      "stockbit_net": -1042.0
+    },
+    {
+      "row": "BMRI:FS",
+      "diff_pct": 200.0,
+      "cts_net": 1.0,
+      "stockbit_net": -1.0
+    },
+    {
+      "row": "BMRI:MI",
+      "diff_pct": 200.0,
+      "cts_net": 1.0,
+      "stockbit_net": -1.0
+    },
+    {
+      "row": "BNBR:FZ",
+      "diff_pct": 200.0,
+      "cts_net": 22.0,
+      "stockbit_net": -22.0
+    },
+    {
+      "row": "BRMS:HD",
+      "diff_pct": 200.0,
+      "cts_net": 197.0,
+      "stockbit_net": -197.0
+    },
+    {
+      "row": "BRMS:RG",
+      "diff_pct": 200.0,
+      "cts_net": 10.0,
+      "stockbit_net": -10.0
+    }
+  ]
+}

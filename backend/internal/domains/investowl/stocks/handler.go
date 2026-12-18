@@ -6,6 +6,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/aryarifki/lazytrader/backend/internal/core/freshness"
 	"github.com/aryarifki/lazytrader/backend/internal/core/httpx"
 	"github.com/aryarifki/lazytrader/backend/internal/domains/investowl/shared"
 	"github.com/go-chi/chi/v5"
@@ -55,10 +56,14 @@ func (h *Handler) GetHistory(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	httpx.WriteJSON(w, http.StatusOK, PriceHistoryResponse{
+	resp := PriceHistoryResponse{
 		Ticker:    ticker,
 		Count:     len(rows),
 		Data:      rows,
 		SortOrder: "asc",
-	})
+	}
+	if fresh, err := freshness.ForTicker(r.Context(), h.Repo.DB, ticker); err == nil {
+		resp.Freshness = fresh
+	}
+	httpx.WriteJSON(w, http.StatusOK, resp)
 }

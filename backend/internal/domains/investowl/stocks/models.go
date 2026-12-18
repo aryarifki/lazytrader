@@ -1,5 +1,7 @@
 package stocks
 
+import "github.com/aryarifki/lazytrader/backend/internal/core/freshness"
+
 // PriceBar mirrors schemas.PriceBar (TradingView Lightweight Charts compatible).
 type PriceBar struct {
 	Date   string   `json:"date"`
@@ -17,4 +19,5 @@ type PriceHistoryResponse struct {
 	Count     int        `json:"count"`
 	Data      []PriceBar `json:"data"`
 	SortOrder string     `json:"sort_order"`
+	Freshness *freshness.Info `json:"freshness,omitempty"`
 }

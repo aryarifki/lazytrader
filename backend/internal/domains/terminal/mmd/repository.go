@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/aryarifki/lazytrader/backend/internal/core/freshness"
 	"github.com/aryarifki/lazytrader/backend/internal/domains/terminal/shared"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -77,7 +78,21 @@ func (r *Repository) ListTickersMeta(ctx context.Context) ([]TickerMetaSummary, 
 		item.LatestDate = formatDatePtr(latest)
 		out = append(out, item)
 	}
-	return out, rows.Err()
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	tickers := make([]string, 0, len(out))
+	for _, item := range out {
+		tickers = append(tickers, item.Ticker)
+	}
+	fresh, err := freshness.Map(ctx, r.DB, tickers)
+	if err != nil {
+		return out, nil // freshness is additive; do not fail the endpoint
+	}
+	for i := range out {
+		out[i].Freshness = fresh[out[i].Ticker]
+	}
+	return out, nil
 }
 
 // GetTickerMeta fetches full metadata for one ticker or nil if absent.
