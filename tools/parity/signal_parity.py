@@ -80,6 +80,16 @@ def rp(v: float | None) -> str:
     return f"{sign}Rp {a:.0f}"
 
 
+def active_label_row(total_value, net_flow, domestic_flow) -> bool:
+    """Stockbit row carries a REAL label only when upstream returned data.
+
+    A zero-fill row (total_value=0 AND net flows=0) is the API-unavailable
+    sentinel: every label collapses to NEUTRAL. Counting it as a label makes
+    parity structurally impossible. Such rows are excluded from the denominator.
+    """
+    return bool((total_value or 0) > 0 or (net_flow or 0) != 0 or (domestic_flow or 0) != 0)
+
+
 def load_cts(trade_date: date, csv_path: str | None):
     if csv_path:
         text = open(csv_path, "rb").read().decode("utf-8", errors="replace")
@@ -179,24 +189,31 @@ def compare(conn, trade_date: date, derived: dict[str, dict]) -> dict:
     cur = conn.cursor()
     cur.execute(
         """SELECT ticker, bandar_signal, bandar_signal_score, foreign_signal,
-                  conclusion_broker, conclusion_flow
+                  conclusion_broker, conclusion_flow, total_value,
+                  foreign_net_flow, domestic_net_flow
            FROM public.broker_flow WHERE date=%s""", (trade_date,)
     )
-    stock = {r[0]: r[1:] for r in cur.fetchall()}
+    stock = {r[0]: r for r in cur.fetchall()}
     fields = ["bandar_signal", "bandar_signal_score", "foreign_signal",
               "conclusion_broker", "conclusion_flow"]
     res = {f: {"compared": 0, "agree": 0} for f in fields}
     examples = []
+    excluded_zero_fill = 0
+    real_label_rows = 0
     for tk, d in derived.items():
         if tk not in stock:
             continue
         s = stock[tk]
+        if not active_label_row(s[6], s[7], s[8]):
+            excluded_zero_fill += 1
+            continue
+        real_label_rows += 1
         for i, f in enumerate(fields):
-            a, b = d[f], s[i]
+            a, b = d[f], s[i + 1]  # row = (ticker, bandar_signal, ..., total_value, fnf, dnf)
             if f == "conclusion_broker":
-                a, b = token_readable(d[f]), token_readable(s[i])
+                a, b = token_readable(d[f]), token_readable(s[i + 1])
             elif f == "conclusion_flow":
-                a, b = token_foreign_word(d[f]), token_foreign_word(s[i])
+                a, b = token_foreign_word(d[f]), token_foreign_word(s[i + 1])
             if a is None and b is None:
                 continue
             if a is None or b is None:
@@ -209,9 +226,26 @@ def compare(conn, trade_date: date, derived: dict[str, dict]) -> dict:
                 examples.append({"ticker": tk, "field": f, "cts": a, "stockbit": b})
     for f in fields:
         r = res[f]
-        r["agreement_pct"] = round(r["agree"] / max(1, r["compared"]) * 100, 2)
+        r["agreement_pct"] = (round(r["agree"] / r["compared"] * 100, 2)
+                              if r["compared"] else None)
+        if r["compared"] == 0:
+            r["status"] = "no_active_label"
+    # conclusion_flow and foreign_signal are dead in production (see SIGNAL_AUDIT.md):
+    # mark them explicitly instead of reporting a meaningless 0%.
+    cur.execute("""SELECT
+        count(*) FILTER (WHERE conclusion_flow IS NOT NULL),
+        count(*) FILTER (WHERE foreign_signal IS NOT NULL AND foreign_signal<>'NEUTRAL' AND total_value>0)
+        FROM public.broker_flow WHERE date=%s""", (trade_date,))
+    cf_nonnull, fs_real = cur.fetchone()
+    if cf_nonnull == 0:
+        res["conclusion_flow"]["status"] = "dead_column_never_populated"
+        res["conclusion_flow"]["production_nonnull_rows"] = 0
+    if fs_real == 0:
+        res["foreign_signal"]["status"] = "dead_column_never_populated"
+        res["foreign_signal"]["production_nonnull_rows"] = 0
     return {" per_signal": res, "examples": examples, "stockbit_tickers": len(stock),
-            "derived_tickers": len(derived)}
+            "derived_tickers": len(derived), "real_label_rows": real_label_rows,
+            "excluded_zero_fill_rows": excluded_zero_fill}
 
 
 def write_shadow(conn, trade_date: date, derived: dict[str, dict]) -> int:
@@ -265,8 +299,11 @@ def main() -> int:
         "date": str(trade_date), "file": file_name,
         "shadow_rows_written": written,
         "decision_threshold_pct": args.threshold,
-        "note": ("foreign_signal/conclusion_flow pada jalur backfill Stockbit umumnya NULL; "
-                 "conclusion_* dibandingkan sebagai token, bukan byte-identik. "
+        "note": ("Baris zero-fill Stockbit (total_value=0 dan net flow=0) adalah sentinel "
+                 "'API unavailable' — semua label collapse ke NEUTRAL — dan DIKELUARKAN dari "
+                 "penyebut parity, bukan dihitung sebagai ketidaksepahaman. foreign_signal & "
+                 "conclusion_flow ditandai dead_column: 0 label nyata di seluruh produksi "
+                 "(lihat docs/SIGNAL_AUDIT.md). conclusion_* dibandingkan sbg token. "
                  "avg5 server-side tidak direproduksi — fallback avg5=top5 dipakai."),
         **cmp,
     }
@@ -277,9 +314,13 @@ def main() -> int:
     print(json.dumps(result, indent=2))
     keys = ["bandar_signal", "bandar_signal_score", "foreign_signal",
             "conclusion_broker", "conclusion_flow"]
-    passing = sum(1 for k in keys if per[k]["agreement_pct"] >= args.threshold)
-    print(f"[signal_parity] {passing}/5 sinyal >= {args.threshold}% — keputusan cts_derived vs NULL "
-          f"masih menunggu angka + persetujuan Adryan", file=sys.stderr)
+    measurable = [k for k in keys if per[k].get("agreement_pct") is not None]
+    passing = [k for k in measurable if per[k]["agreement_pct"] >= args.threshold]
+    dead = [k for k in keys if per[k].get("status", "").startswith("dead_column")]
+    print(f"[signal_parity] {len(passing)}/{len(measurable)} sinyal terukur >= {args.threshold}% "
+          f"({', '.join(passing) or 'none'}); "
+          f"dead_column={','.join(dead) or 'none'}; "
+          f"zero_fill_dikeluarkan={cmp['excluded_zero_fill_rows']}", file=sys.stderr)
     return 0
 
 

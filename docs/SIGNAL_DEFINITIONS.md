@@ -161,3 +161,22 @@ Tidak ada satupun yang tersedia persis di CTS.
 
 Keputusan final untuk label non-prioritas ditangguhkan sampai pengukuran Tahap 2
 (ambang ≥90% kesepakatan label CTS vs Stockbit), bukan asumsi.
+
+## Koreksi Tahap 3 — ketersediaan label di produksi
+
+Rumus di atas terverifikasi benar terhadap kode produksi. Yang **meleset** adalah
+interpretasi `NEUTRAL`: `_foreign_domestic_section` memakainya untuk dua kondisi
+— `net_foreign is None` ("unavailable") **dan** `net_foreign == 0` ("balanced").
+Saat endpoint foreign-domestic empty, semua angka jadi 0 dan label collapse ke
+`NEUTRAL`. Bukti produksi (149.841 baris): `foreign_signal` = 107.051 NULL +
+42.790 NEUTRAL + **0 label nyata**; seluruh 42.790 NEUTRAL punya net flow dan
+total = 0. `conclusion_flow` = **0/149.841 non-NULL** (kolom mati).
+
+Implikasi parity:
+- Baris zero-fill (`total_value=0` dan net flow=0) **bukan label**, dikeluarkan
+  dari penyebut (`signal_parity.py::active_label_row`).
+- `foreign_signal` dan `conclusion_flow` ditandai `dead_column_never_populated`;
+  jangan dihidupkan dengan nilai turunan CTS. `conclusion_flow` direkomendasikan
+  pensiun (batalkan pemakaiannya sebagai gerbang).
+- Hanya `bandar_signal`, `bandar_signal_score`, `conclusion_broker` yang terukur.
+  Detail bukti dan angka: `docs/SIGNAL_AUDIT.md`.

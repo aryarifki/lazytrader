@@ -3,7 +3,7 @@
   "file": "261002.csv",
   "shadow_rows_written": 856,
   "decision_threshold_pct": 90.0,
-  "note": "foreign_signal/conclusion_flow pada jalur backfill Stockbit umumnya NULL; conclusion_* dibandingkan sebagai token, bukan byte-identik. avg5 server-side tidak direproduksi \u2014 fallback avg5=top5 dipakai.",
+  "note": "Baris zero-fill Stockbit (total_value=0 dan net flow=0) adalah sentinel 'API unavailable' \u2014 semua label collapse ke NEUTRAL \u2014 dan DIKELUARKAN dari penyebut parity, bukan dihitung sebagai ketidaksepahaman. foreign_signal & conclusion_flow ditandai dead_column: 0 label nyata di seluruh produksi (lihat docs/SIGNAL_AUDIT.md). conclusion_* dibandingkan sbg token. avg5 server-side tidak direproduksi \u2014 fallback avg5=top5 dipakai.",
   "examples": [
     {
       "ticker": "ABDA",
@@ -80,31 +80,37 @@
   ],
   "stockbit_tickers": 962,
   "derived_tickers": 856,
+  "real_label_rows": 827,
+  "excluded_zero_fill_rows": 1,
   "per_signal": {
     "bandar_signal": {
-      "compared": 828,
-      "agree": 467,
-      "agreement_pct": 56.4
+      "compared": 827,
+      "agree": 466,
+      "agreement_pct": 56.35
     },
     "bandar_signal_score": {
-      "compared": 828,
-      "agree": 467,
-      "agreement_pct": 56.4
+      "compared": 827,
+      "agree": 466,
+      "agreement_pct": 56.35
     },
     "foreign_signal": {
-      "compared": 828,
-      "agree": 1,
-      "agreement_pct": 0.12
+      "compared": 827,
+      "agree": 0,
+      "agreement_pct": 0.0,
+      "status": "dead_column_never_populated",
+      "production_nonnull_rows": 0
     },
     "conclusion_broker": {
-      "compared": 828,
+      "compared": 827,
       "agree": 466,
-      "agreement_pct": 56.28
+      "agreement_pct": 56.35
     },
     "conclusion_flow": {
-      "compared": 828,
+      "compared": 827,
       "agree": 0,
-      "agreement_pct": 0.0
+      "agreement_pct": 0.0,
+      "status": "dead_column_never_populated",
+      "production_nonnull_rows": 0
     }
   }
 }

@@ -3,7 +3,7 @@
   "file": "261005.csv",
   "shadow_rows_written": 860,
   "decision_threshold_pct": 90.0,
-  "note": "foreign_signal/conclusion_flow pada jalur backfill Stockbit umumnya NULL; conclusion_* dibandingkan sebagai token, bukan byte-identik. avg5 server-side tidak direproduksi \u2014 fallback avg5=top5 dipakai.",
+  "note": "Baris zero-fill Stockbit (total_value=0 dan net flow=0) adalah sentinel 'API unavailable' \u2014 semua label collapse ke NEUTRAL \u2014 dan DIKELUARKAN dari penyebut parity, bukan dihitung sebagai ketidaksepahaman. foreign_signal & conclusion_flow ditandai dead_column: 0 label nyata di seluruh produksi (lihat docs/SIGNAL_AUDIT.md). conclusion_* dibandingkan sbg token. avg5 server-side tidak direproduksi \u2014 fallback avg5=top5 dipakai.",
   "examples": [
     {
       "ticker": "APEX",
@@ -80,31 +80,37 @@
   ],
   "stockbit_tickers": 962,
   "derived_tickers": 860,
+  "real_label_rows": 603,
+  "excluded_zero_fill_rows": 227,
   "per_signal": {
     "bandar_signal": {
-      "compared": 830,
-      "agree": 677,
-      "agreement_pct": 81.57
+      "compared": 603,
+      "agree": 562,
+      "agreement_pct": 93.2
     },
     "bandar_signal_score": {
-      "compared": 830,
-      "agree": 677,
-      "agreement_pct": 81.57
+      "compared": 603,
+      "agree": 562,
+      "agreement_pct": 93.2
     },
     "foreign_signal": {
-      "compared": 830,
-      "agree": 60,
-      "agreement_pct": 7.23
+      "compared": 603,
+      "agree": 0,
+      "agreement_pct": 0.0,
+      "status": "dead_column_never_populated",
+      "production_nonnull_rows": 0
     },
     "conclusion_broker": {
-      "compared": 830,
+      "compared": 603,
       "agree": 562,
-      "agreement_pct": 67.71
+      "agreement_pct": 93.2
     },
     "conclusion_flow": {
-      "compared": 830,
+      "compared": 603,
       "agree": 0,
-      "agreement_pct": 0.0
+      "agreement_pct": 0.0,
+      "status": "dead_column_never_populated",
+      "production_nonnull_rows": 0
     }
   }
 }
