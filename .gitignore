@@ -19,3 +19,10 @@ __pycache__/
 *.log
 .DS_Store
 reports/
+
+graphify-out/
+
+# Agent tooling artifacts (not part of the app)
+.agents/
+.opencode/
+AGENTS.md
