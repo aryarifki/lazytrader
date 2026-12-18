@@ -1,0 +1,73 @@
+{
+  "date": "2026-12-14",
+  "broker_flow": {
+    "table": "broker_flow",
+    "active_tickers": 831,
+    "covered_tickers": 831,
+    "coverage_pct": 100.0,
+    "source_stockbit": 0,
+    "source_cts_derived": 826,
+    "source_null": 5
+  },
+  "mmd": {
+    "table": "mmd_daily_candles",
+    "price_rows": 831,
+    "close_or_volume_diff": 0,
+    "missing_candles": 0,
+    "empty_brokers": 1,
+    "candles_with_brokers": 830,
+    "parity_ok": true
+  },
+  "features": {
+    "table": "mmd_daily_features",
+    "candle_rows": 846,
+    "missing_rows": 0,
+    "close_diff": 0,
+    "volume_diff": 0,
+    "parity_ok": true
+  },
+  "foreign_flow": {
+    "table": "foreign_flow_daily",
+    "active_price_rows": 831,
+    "missing_rows": 0,
+    "rows_with_foreign_flow": 649,
+    "value_mismatch_vs_prices": 0,
+    "parity_ok": true
+  },
+  "konglo": {
+    "table": "konglo_stock_summary",
+    "snapshot_date": "2026-12-18",
+    "rows": 945,
+    "legacy_rows_other_dates": 638,
+    "rows_with_group": 322,
+    "rows_with_source": 945,
+    "groups": 41,
+    "missing_vs_prices": 0,
+    "last_price_mismatch": 0,
+    "parity_ok": true
+  },
+  "analytics": {
+    "table": "analytics_daily_signals",
+    "rows": 0,
+    "rows_with_ml_prob": 0,
+    "rows_with_gate_notes": 0,
+    "source_cts_derived": 0,
+    "labels": {},
+    "parity_ok": true
+  },
+  "signals": {
+    "table": "signals",
+    "rows": 0,
+    "open": 0,
+    "source_cts_derived": 0,
+    "parity_ok": true
+  },
+  "ipo": {
+    "table": "ipo_hunter",
+    "daily_rows": 315,
+    "daily_empty_brokers": 19,
+    "master_rows": 319,
+    "d0_rows": 317,
+    "parity_ok": true
+  }
+}

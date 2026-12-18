@@ -1,0 +1,83 @@
+{
+  "date": "2026-12-18",
+  "duration_ms": 6585,
+  "regime": "BEAR",
+  "regime_multiplier": 0.85,
+  "exodus_state": "NORMAL",
+  "threshold": 70,
+  "threshold_mode": "bear",
+  "universe": 943,
+  "calculated": 236,
+  "above_threshold": 2,
+  "suppressed": 2,
+  "blocked_macro": 0,
+  "approved_signals": 0,
+  "blocked_portfolio_risk": 2,
+  "written": {
+    "analytics_daily_signals": 236,
+    "signals": 0
+  },
+  "top": [
+    {
+      "ticker": "BBCA",
+      "score": 82,
+      "ts": 63,
+      "sm": 100,
+      "sec": 29,
+      "wp": "UNKNOWN",
+      "vcp": "C",
+      "ml_win_prob": 20.2,
+      "ml_label": "SUPPRESSED",
+      "gate_notes": "Clear | SUPPRESSED: ACTIVE_OPEN (Posisi masih berjalan)"
+    },
+    {
+      "ticker": "BBRI",
+      "score": 82,
+      "ts": 81,
+      "sm": 90,
+      "sec": 29,
+      "wp": "B",
+      "vcp": "NONE",
+      "ml_win_prob": 26,
+      "ml_label": "SHADOW_REJECTED",
+      "gate_notes": "Clear | BLOCKED: CORRELATION_LIMIT (BBCA, r=0.76)"
+    },
+    {
+      "ticker": "TLKM",
+      "score": 74,
+      "ts": 72,
+      "sm": 75,
+      "sec": 20,
+      "wp": "B",
+      "vcp": "NONE",
+      "ml_win_prob": 29.5,
+      "ml_label": "SHADOW_REJECTED",
+      "gate_notes": "Clear | BLOCKED: CORRELATION_LIMIT (SRTG, r=0.78)"
+    },
+    {
+      "ticker": "SRTG",
+      "score": 73,
+      "ts": 69,
+      "sm": 45,
+      "sec": 29,
+      "wp": "D",
+      "vcp": "C",
+      "ml_win_prob": 25.5,
+      "ml_label": "SUPPRESSED",
+      "gate_notes": "Clear | SUPPRESSED: ACTIVE_OPEN (Posisi masih berjalan)"
+    },
+    {
+      "ticker": "DKFT",
+      "score": 68,
+      "ts": 64,
+      "sm": 100,
+      "sec": 27,
+      "wp": "UNKNOWN",
+      "vcp": "NONE",
+      "ml_win_prob": 8.9,
+      "ml_label": "SHADOW_REJECTED",
+      "gate_notes": "Clear"
+    }
+  ],
+  "dry_run": false
+}

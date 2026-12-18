@@ -1,0 +1,610 @@
+{
+  "date": "2026-12-18",
+  "tickers": 60,
+  "score_shifted_tickers": 5,
+  "bucket_changed_tickers": 0,
+  "mean_abs_score_delta": 0.2,
+  "details": [
+    {
+      "ticker": "PSAB",
+      "stockbit_score": 54,
+      "cts_score": 49,
+      "delta": -5,
+      "stockbit_bucket": "Akumulasi",
+      "cts_bucket": "Akumulasi",
+      "stockbit_resume": "Massive Acc",
+      "cts_resume": "Massive Acc"
+    },
+    {
+      "ticker": "RAJA",
+      "stockbit_score": 36,
+      "cts_score": 32,
+      "delta": -4,
+      "stockbit_bucket": "Akumulasi",
+      "cts_bucket": "Akumulasi",
+      "stockbit_resume": "Normal Acc",
+      "cts_resume": "Big Acc"
+    },
+    {
+      "ticker": "DEWA",
+      "stockbit_score": 57,
+      "cts_score": 56,
+      "delta": -1,
+      "stockbit_bucket": "Undetected",
+      "cts_bucket": "Undetected",
+      "stockbit_resume": "Undetected",
+      "cts_resume": "Undetected"
+    },
+    {
+      "ticker": "FILM",
+      "stockbit_score": 24,
+      "cts_score": 23,
+      "delta": -1,
+      "stockbit_bucket": "Distribusi",
+      "cts_bucket": "Distribusi",
+      "stockbit_resume": "Big Dist",
+      "cts_resume": "Big Dist"
+    },
+    {
+      "ticker": "CUAN",
+      "stockbit_score": 49,
+      "cts_score": 50,
+      "delta": 1,
+      "stockbit_bucket": "Undetected",
+      "cts_bucket": "Undetected",
+      "stockbit_resume": "Undetected",
+      "cts_resume": "Undetected"
+    },
+    {
+      "ticker": "AADI",
+      "stockbit_score": 40,
+      "cts_score": 40,
+      "delta": 0,
+      "stockbit_bucket": "Undetected",
+      "cts_bucket": "Undetected",
+      "stockbit_resume": "Undetected",
+      "cts_resume": "Undetected"
+    },
+    {
+      "ticker": "ADRO",
+      "stockbit_score": 44,
+      "cts_score": 44,
+      "delta": 0,
+      "stockbit_bucket": "Undetected",
+      "cts_bucket": "Undetected",
+      "stockbit_resume": "Small Dist",
+      "cts_resume": "Small Dist"
+    },
+    {
+      "ticker": "AMMN",
+      "stockbit_score": 77,
+      "cts_score": 77,
+      "delta": 0,
+      "stockbit_bucket": "Undetected",
+      "cts_bucket": "Undetected",
+      "stockbit_resume": "Small Dist",
+      "cts_resume": "Small Dist"
+    },
+    {
+      "ticker": "AMRT",
+      "stockbit_score": 63,
+      "cts_score": 63,
+      "delta": 0,
+      "stockbit_bucket": "Undetected",
+      "cts_bucket": "Undetected",
+      "stockbit_resume": "Undetected",
+      "cts_resume": "Undetected"
+    },
+    {
+      "ticker": "ANTM",
+      "stockbit_score": 49,
+      "cts_score": 49,
+      "delta": 0,
+      "stockbit_bucket": "Undetected",
+      "cts_bucket": "Undetected",
+      "stockbit_resume": "Undetected",
+      "cts_resume": "Undetected"
+    },
+    {
+      "ticker": "ASII",
+      "stockbit_score": 86,
+      "cts_score": 86,
+      "delta": 0,
+      "stockbit_bucket": "Akumulasi",
+      "cts_bucket": "Akumulasi",
+      "stockbit_resume": "Normal Acc",
+      "cts_resume": "Normal Acc"
+    },
+    {
+      "ticker": "BBCA",
+      "stockbit_score": 91,
+      "cts_score": 91,
+      "delta": 0,
+      "stockbit_bucket": "Distribusi",
+      "cts_bucket": "Distribusi",
+      "stockbit_resume": "Normal Dist",
+      "cts_resume": "Normal Dist"
+    },
+    {
+      "ticker": "BBNI",
+      "stockbit_score": 48,
+      "cts_score": 48,
+      "delta": 0,
+      "stockbit_bucket": "Undetected",
+      "cts_bucket": "Undetected",
+      "stockbit_resume": "Undetected",
+      "cts_resume": "Undetected"
+    },
+    {
+      "ticker": "BBRI",
+      "stockbit_score": 54,
+      "cts_score": 54,
+      "delta": 0,
+      "stockbit_bucket": "Undetected",
+      "cts_bucket": "Undetected",
+      "stockbit_resume": "Undetected",
+      "cts_resume": "Undetected"
+    },
+    {
+      "ticker": "BIPI",
+      "stockbit_score": 48,
+      "cts_score": 48,
+      "delta": 0,
+      "stockbit_bucket": "Akumulasi",
+      "cts_bucket": "Akumulasi",
+      "stockbit_resume": "Normal Acc",
+      "cts_resume": "Normal Acc"
+    },
+    {
+      "ticker": "BMRI",
+      "stockbit_score": 55,
+      "cts_score": 55,
+      "delta": 0,
+      "stockbit_bucket": "Distribusi",
+      "cts_bucket": "Distribusi",
+      "stockbit_resume": "Big Dist",
+      "cts_resume": "Big Dist"
+    },
+    {
+      "ticker": "BNGA",
+      "stockbit_score": 32,
+      "cts_score": 32,
+      "delta": 0,
+      "stockbit_bucket": "Undetected",
+      "cts_bucket": "Undetected",
+      "stockbit_resume": "Undetected",
+      "cts_resume": "Undetected"
+    },
+    {
+      "ticker": "BREN",
+      "stockbit_score": 51,
+      "cts_score": 51,
+      "delta": 0,
+      "stockbit_bucket": "Akumulasi",
+      "cts_bucket": "Akumulasi",
+      "stockbit_resume": "Normal Acc",
+      "cts_resume": "Normal Acc"
+    },
+    {
+      "ticker": "BRIS",
+      "stockbit_score": 42,
+      "cts_score": 42,
+      "delta": 0,
+      "stockbit_bucket": "Undetected",
+      "cts_bucket": "Undetected",
+      "stockbit_resume": "Undetected",
+      "cts_resume": "Undetected"
+    },
+    {
+      "ticker": "BRMS",
+      "stockbit_score": 45,
+      "cts_score": 45,
+      "delta": 0,
+      "stockbit_bucket": "Distribusi",
+      "cts_bucket": "Distribusi",
+      "stockbit_resume": "Normal Dist",
+      "cts_resume": "Normal Dist"
+    },
+    {
+      "ticker": "BRPT",
+      "stockbit_score": 56,
+      "cts_score": 56,
+      "delta": 0,
+      "stockbit_bucket": "Undetected",
+      "cts_bucket": "Undetected",
+      "stockbit_resume": "Small Dist",
+      "cts_resume": "Small Dist"
+    },
+    {
+      "ticker": "BULL",
+      "stockbit_score": 45,
+      "cts_score": 45,
+      "delta": 0,
+      "stockbit_bucket": "Undetected",
+      "cts_bucket": "Undetected",
+      "stockbit_resume": "Undetected",
+      "cts_resume": "Undetected"
+    },
+    {
+      "ticker": "BUMI",
+      "stockbit_score": 61,
+      "cts_score": 61,
+      "delta": 0,
+      "stockbit_bucket": "Undetected",
+      "cts_bucket": "Undetected",
+      "stockbit_resume": "Undetected",
+      "cts_resume": "Undetected"
+    },
+    {
+      "ticker": "BUVA",
+      "stockbit_score": 44,
+      "cts_score": 44,
+      "delta": 0,
+      "stockbit_bucket": "Undetected",
+      "cts_bucket": "Undetected",
+      "stockbit_resume": "Small Acc",
+      "cts_resume": "Small Acc"
+    },
+    {
+      "ticker": "CPIN",
+      "stockbit_score": 37,
+      "cts_score": 37,
+      "delta": 0,
+      "stockbit_bucket": "Distribusi",
+      "cts_bucket": "Distribusi",
+      "stockbit_resume": "Big Dist",
+      "cts_resume": "Big Dist"
+    },
+    {
+      "ticker": "DSSA",
+      "stockbit_score": 65,
+      "cts_score": 65,
+      "delta": 0,
+      "stockbit_bucket": "Akumulasi",
+      "cts_bucket": "Akumulasi",
+      "stockbit_resume": "Massive Acc",
+      "cts_resume": "Massive Acc"
+    },
+    {
+      "ticker": "EMAS",
+      "stockbit_score": 52,
+      "cts_score": 52,
+      "delta": 0,
+      "stockbit_bucket": "Akumulasi",
+      "cts_bucket": "Akumulasi",
+      "stockbit_resume": "Big Acc",
+      "cts_resume": "Big Acc"
+    },
+    {
+      "ticker": "ENRG",
+      "stockbit_score": 46,
+      "cts_score": 46,
+      "delta": 0,
+      "stockbit_bucket": "Undetected",
+      "cts_bucket": "Undetected",
+      "stockbit_resume": "Small Dist",
+      "cts_resume": "Small Dist"
+    },
+    {
+      "ticker": "FUTR",
+      "stockbit_score": 41,
+      "cts_score": 41,
+      "delta": 0,
+      "stockbit_bucket": "Undetected",
+      "cts_bucket": "Undetected",
+      "stockbit_resume": "Small Dist",
+      "cts_resume": "Small Dist"
+    },
+    {
+      "ticker": "GGRM",
+      "stockbit_score": 48,
+      "cts_score": 48,
+      "delta": 0,
+      "stockbit_bucket": "Akumulasi",
+      "cts_bucket": "Akumulasi",
+      "stockbit_resume": "Normal Acc",
+      "cts_resume": "Normal Acc"
+    },
+    {
+      "ticker": "GOTO",
+      "stockbit_score": 54,
+      "cts_score": 54,
+      "delta": 0,
+      "stockbit_bucket": "Undetected",
+      "cts_bucket": "Undetected",
+      "stockbit_resume": "Small Acc",
+      "cts_resume": "Small Acc"
+    },
+    {
+      "ticker": "INCO",
+      "stockbit_score": 60,
+      "cts_score": 60,
+      "delta": 0,
+      "stockbit_bucket": "Distribusi",
+      "cts_bucket": "Distribusi",
+      "stockbit_resume": "Normal Dist",
+      "cts_resume": "Normal Dist"
+    },
+    {
+      "ticker": "INDF",
+      "stockbit_score": 71,
+      "cts_score": 71,
+      "delta": 0,
+      "stockbit_bucket": "Akumulasi",
+      "cts_bucket": "Akumulasi",
+      "stockbit_resume": "Big Acc",
+      "cts_resume": "Big Acc"
+    },
+    {
+      "ticker": "ISAT",
+      "stockbit_score": 60,
+      "cts_score": 60,
+      "delta": 0,
+      "stockbit_bucket": "Distribusi",
+      "cts_bucket": "Distribusi",
+      "stockbit_resume": "Normal Dist",
+      "cts_resume": "Normal Dist"
+    },
+    {
+      "ticker": "ITMG",
+      "stockbit_score": 95,
+      "cts_score": 95,
+      "delta": 0,
+      "stockbit_bucket": "Akumulasi",
+      "cts_bucket": "Akumulasi",
+      "stockbit_resume": "Massive Acc",
+      "cts_resume": "Massive Acc"
+    },
+    {
+      "ticker": "JPFA",
+      "stockbit_score": 29,
+      "cts_score": 29,
+      "delta": 0,
+      "stockbit_bucket": "Distribusi",
+      "cts_bucket": "Distribusi",
+      "stockbit_resume": "Massive Dist",
+      "cts_resume": "Massive Dist"
+    },
+    {
+      "ticker": "KLBF",
+      "stockbit_score": 64,
+      "cts_score": 64,
+      "delta": 0,
+      "stockbit_bucket": "Distribusi",
+      "cts_bucket": "Distribusi",
+      "stockbit_resume": "Big Dist",
+      "cts_resume": "Big Dist"
+    },
+    {
+      "ticker": "MAPI",
+      "stockbit_score": 30,
+      "cts_score": 30,
+      "delta": 0,
+      "stockbit_bucket": "Distribusi",
+      "cts_bucket": "Distribusi",
+      "stockbit_resume": "Normal Dist",
+      "cts_resume": "Normal Dist"
+    },
+    {
+      "ticker": "MBMA",
+      "stockbit_score": 72,
+      "cts_score": 72,
+      "delta": 0,
+      "stockbit_bucket": "Distribusi",
+      "cts_bucket": "Distribusi",
+      "stockbit_resume": "Normal Dist",
+      "cts_resume": "Normal Dist"
+    },
+    {
+      "ticker": "MDKA",
+      "stockbit_score": 56,
+      "cts_score": 56,
+      "delta": 0,
+      "stockbit_bucket": "Undetected",
+      "cts_bucket": "Undetected",
+      "stockbit_resume": "Small Acc",
+      "cts_resume": "Small Acc"
+    },
+    {
+      "ticker": "MEDC",
+      "stockbit_score": 41,
+      "cts_score": 41,
+      "delta": 0,
+      "stockbit_bucket": "Undetected",
+      "cts_bucket": "Undetected",
+      "stockbit_resume": "Small Dist",
+      "cts_resume": "Small Dist"
+    },
+    {
+      "ticker": "MINA",
+      "stockbit_score": 46,
+      "cts_score": 46,
+      "delta": 0,
+      "stockbit_bucket": "Akumulasi",
+      "cts_bucket": "Akumulasi",
+      "stockbit_resume": "Normal Acc",
+      "cts_resume": "Normal Acc"
+    },
+    {
+      "ticker": "MTEL",
+      "stockbit_score": 36,
+      "cts_score": 36,
+      "delta": 0,
+      "stockbit_bucket": "Undetected",
+      "cts_bucket": "Undetected",
+      "stockbit_resume": "Small Dist",
+      "cts_resume": "Small Dist"
+    },
+    {
+      "ticker": "NCKL",
+      "stockbit_score": 61,
+      "cts_score": 61,
+      "delta": 0,
+      "stockbit_bucket": "Distribusi",
+      "cts_bucket": "Distribusi",
+      "stockbit_resume": "Big Dist",
+      "cts_resume": "Big Dist"
+    },
+    {
+      "ticker": "PANI",
+      "stockbit_score": 45,
+      "cts_score": 45,
+      "delta": 0,
+      "stockbit_bucket": "Undetected",
+      "cts_bucket": "Undetected",
+      "stockbit_resume": "Small Acc",
+      "cts_resume": "Small Acc"
+    },
+    {
+      "ticker": "PGAS",
+      "stockbit_score": 71,
+      "cts_score": 71,
+      "delta": 0,
+      "stockbit_bucket": "Undetected",
+      "cts_bucket": "Undetected",
+      "stockbit_resume": "Small Dist",
+      "cts_resume": "Small Dist"
+    },
+    {
+      "ticker": "PGEO",
+      "stockbit_score": 47,
+      "cts_score": 47,
+      "delta": 0,
+      "stockbit_bucket": "Akumulasi",
+      "cts_bucket": "Akumulasi",
+      "stockbit_resume": "Normal Acc",
+      "cts_resume": "Normal Acc"
+    },
+    {
+      "ticker": "PTBA",
+      "stockbit_score": 46,
+      "cts_score": 46,
+      "delta": 0,
+      "stockbit_bucket": "Akumulasi",
+      "cts_bucket": "Akumulasi",
+      "stockbit_resume": "Big Acc",
+      "cts_resume": "Big Acc"
+    },
+    {
+      "ticker": "PTRO",
+      "stockbit_score": 47,
+      "cts_score": 47,
+      "delta": 0,
+      "stockbit_bucket": "Undetected",
+      "cts_bucket": "Undetected",
+      "stockbit_resume": "Small Acc",
+      "cts_resume": "Small Acc"
+    },
+    {
+      "ticker": "RATU",
+      "stockbit_score": 37,
+      "cts_score": 37,
+      "delta": 0,
+      "stockbit_bucket": "Akumulasi",
+      "cts_bucket": "Akumulasi",
+      "stockbit_resume": "Normal Acc",
+      "cts_resume": "Normal Acc"
+    },
+    {
+      "ticker": "SGER",
+      "stockbit_score": 55,
+      "cts_score": 55,
+      "delta": 0,
+      "stockbit_bucket": "Undetected",
+      "cts_bucket": "Undetected",
+      "stockbit_resume": "Small Acc",
+      "cts_resume": "Small Acc"
+    },
+    {
+      "ticker": "SINI",
+      "stockbit_score": 48,
+      "cts_score": 48,
+      "delta": 0,
+      "stockbit_bucket": "Undetected",
+      "cts_bucket": "Undetected",
+      "stockbit_resume": "Small Dist",
+      "cts_resume": "Small Dist"
+    },
+    {
+      "ticker": "TBIG",
+      "stockbit_score": 53,
+      "cts_score": 53,
+      "delta": 0,
+      "stockbit_bucket": "Akumulasi",
+      "cts_bucket": "Akumulasi",
+      "stockbit_resume": "Big Acc",
+      "cts_resume": "Big Acc"
+    },
+    {
+      "ticker": "TINS",
+      "stockbit_score": 46,
+      "cts_score": 46,
+      "delta": 0,
+      "stockbit_bucket": "Undetected",
+      "cts_bucket": "Undetected",
+      "stockbit_resume": "Undetected",
+      "cts_resume": "Undetected"
+    },
+    {
+      "ticker": "TKIM",
+      "stockbit_score": 33,
+      "cts_score": 33,
+      "delta": 0,
+      "stockbit_bucket": "Akumulasi",
+      "cts_bucket": "Akumulasi",
+      "stockbit_resume": "Normal Acc",
+      "cts_resume": "Normal Acc"
+    },
+    {
+      "ticker": "TLKM",
+      "stockbit_score": 70,
+      "cts_score": 70,
+      "delta": 0,
+      "stockbit_bucket": "Distribusi",
+      "cts_bucket": "Distribusi",
+      "stockbit_resume": "Normal Dist",
+      "cts_resume": "Normal Dist"
+    },
+    {
+      "ticker": "TPIA",
+      "stockbit_score": 70,
+      "cts_score": 70,
+      "delta": 0,
+      "stockbit_bucket": "Undetected",
+      "cts_bucket": "Undetected",
+      "stockbit_resume": "Undetected",
+      "cts_resume": "Undetected"
+    },
+    {
+      "ticker": "UNTR",
+      "stockbit_score": 80,
+      "cts_score": 80,
+      "delta": 0,
+      "stockbit_bucket": "Undetected",
+      "cts_bucket": "Undetected",
+      "stockbit_resume": "Small Acc",
+      "cts_resume": "Small Acc"
+    },
+    {
+      "ticker": "UNVR",
+      "stockbit_score": 43,
+      "cts_score": 43,
+      "delta": 0,
+      "stockbit_bucket": "Distribusi",
+      "cts_bucket": "Distribusi",
+      "stockbit_resume": "Big Dist",
+      "cts_resume": "Big Dist"
+    },
+    {
+      "ticker": "VKTR",
+      "stockbit_score": 45,
+      "cts_score": 45,
+      "delta": 0,
+      "stockbit_bucket": "Undetected",
+      "cts_bucket": "Undetected",
+      "stockbit_resume": "Undetected",
+      "cts_resume": "Undetected"
+    }
+  ],
+  "note": "Both sides use identical OHLCV candles from mmd_daily_candles; only that day's broker maps differ (Stockbit public.broker_activity net lot vs CTS ingestion_shadow gross-\u003enet). GroupPerf/T5 nil (C4=0)."
+}

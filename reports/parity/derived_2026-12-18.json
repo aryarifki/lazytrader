@@ -1,0 +1,77 @@
+{
+  "date": "2026-12-18",
+  "broker_flow": {
+    "table": "broker_flow",
+    "active_tickers": 834,
+    "covered_tickers": 832,
+    "coverage_pct": 99.7602,
+    "source_stockbit": 0,
+    "source_cts_derived": 832,
+    "source_null": 0
+  },
+  "mmd": {
+    "table": "mmd_daily_candles",
+    "price_rows": 834,
+    "close_or_volume_diff": 0,
+    "missing_candles": 0,
+    "empty_brokers": 2,
+    "candles_with_brokers": 832,
+    "parity_ok": true
+  },
+  "features": {
+    "table": "mmd_daily_features",
+    "candle_rows": 834,
+    "missing_rows": 0,
+    "close_diff": 0,
+    "volume_diff": 0,
+    "parity_ok": true
+  },
+  "foreign_flow": {
+    "table": "foreign_flow_daily",
+    "active_price_rows": 834,
+    "missing_rows": 0,
+    "rows_with_foreign_flow": 628,
+    "value_mismatch_vs_prices": 0,
+    "parity_ok": true
+  },
+  "konglo": {
+    "table": "konglo_stock_summary",
+    "snapshot_date": "2026-12-18",
+    "rows": 945,
+    "legacy_rows_other_dates": 638,
+    "rows_with_group": 322,
+    "rows_with_source": 945,
+    "groups": 41,
+    "missing_vs_prices": 0,
+    "last_price_mismatch": 0,
+    "parity_ok": true
+  },
+  "analytics": {
+    "table": "analytics_daily_signals",
+    "rows": 236,
+    "rows_with_ml_prob": 230,
+    "rows_with_gate_notes": 236,
+    "source_cts_derived": 236,
+    "labels": {
+      "SHADOW_REJECTED": 228,
+      "REJECTED": 6,
+      "SUPPRESSED": 2
+    },
+    "parity_ok": true
+  },
+  "signals": {
+    "table": "signals",
+    "rows": 0,
+    "open": 0,
+    "source_cts_derived": 0,
+    "parity_ok": true
+  },
+  "ipo": {
+    "table": "ipo_hunter",
+    "daily_rows": 315,
+    "daily_empty_brokers": 20,
+    "master_rows": 319,
+    "d0_rows": 317,
+    "parity_ok": true
+  }
+}

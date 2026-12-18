@@ -1,0 +1,35 @@
+{
+  "regression": false,
+  "endpoints": {
+    "mmd_tickers": {
+      "status_before": 200,
+      "status_after": 200,
+      "legacy_fields_identical": true,
+      "status_identical": true
+    },
+    "stocks_history": {
+      "status_before": 200,
+      "status_after": 200,
+      "legacy_fields_identical": true,
+      "status_identical": true
+    },
+    "ipo_explorer": {
+      "status_before": 200,
+      "status_after": 200,
+      "legacy_fields_identical": true,
+      "status_identical": true
+    },
+    "ipo_list": {
+      "status_before": 200,
+      "status_after": 200,
+      "legacy_fields_identical": true,
+      "status_identical": true
+    },
+    "konglo_groups": {
+      "status_before": 200,
+      "status_after": 200,
+      "legacy_fields_identical": true,
+      "status_identical": true
+    }
+  }
+}
