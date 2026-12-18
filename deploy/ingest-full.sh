@@ -40,6 +40,26 @@ build_if_stale() {
   printf '%s' "$bin"
 }
 
+# Satu baris ledger untuk run penuh (durasi nyata + status), di samping baris
+# per-langkah yang sudah ditulis tiap CLI.
+ledger_start() {
+  local td="${1:-}"
+  if [ -z "$td" ]; then td=$(date +%Y-%m-%d); fi
+  psql "$DATABASE_URL" -At -c "INSERT INTO public.ingestion_runs
+    (source, target_table, trade_date, mode, started_at, status)
+    VALUES ('pipeline','full_pipeline', '$td', 'active', NOW(), 'running')
+    RETURNING id" 2>/dev/null | head -1 | tr -d '[:space:]' || true
+}
+
+ledger_finish() {
+  local id="$1" status="$2" secs="$3" detail="$4"
+  if [ -z "$id" ]; then return 0; fi
+  psql "$DATABASE_URL" -At -c "UPDATE public.ingestion_runs
+    SET finished_at=NOW(), status='$status', rows_written=0,
+        detail='{\"elapsed_s\":$secs,\"detail\":\"$detail\"}'::jsonb
+    WHERE id=$id" >/dev/null 2>&1 || true
+}
+
 step() {
   local label="$1"; shift
   echo "--- [$label] start $(date -u +%FT%TZ)"
@@ -55,13 +75,19 @@ main() {
   scan=$(build_if_stale scan scan)
   ops=$(build_if_stale ops ops)
 
-  echo "=== full pipeline start $(date -u +%FT%TZ) args=${DATE_FLAG[*]:-latest} ==="
+  local run_id trade_date
+  trade_date=$(date +%Y-%m-%d)
+  if [ ${#DATE_FLAG[@]} -gt 0 ]; then trade_date="${DATE_FLAG[1]}"; fi
+  run_id=$(ledger_start "$trade_date")
+  echo "=== full pipeline start $(date -u +%FT%TZ) args=${DATE_FLAG[*]:-latest} run_id=${run_id:-none} ==="
   step idx     "$ingest" -source idx -days 1 "${DATE_FLAG[@]}"
   step cts     "$ingest" -source cts -days 2 "${DATE_FLAG[@]}"
   step derive  "$derive" -steps broker_flow,mmd,materialize,foreign_flow,konglo,ipo "${DATE_FLAG[@]}"
   step scan    "$scan"   -out "$REPORT_DIR/scan_report.json" "${DATE_FLAG[@]}"
   step ops     "$ops"    -steps audit,heal,cache,backup -out "$REPORT_DIR/ops_report.json" "${DATE_FLAG[@]}"
-  echo "=== full pipeline done $(date -u +%FT%TZ) elapsed=$(( $(date +%s) - started ))s ==="
+  local secs=$(( $(date +%s) - started ))
+  ledger_finish "$run_id" "ok" "$secs" "idx,cts,derive,scan,ops"
+  echo "=== full pipeline done $(date -u +%FT%TZ) elapsed=${secs}s ==="
 }
 
 main 2>&1 | tee -a "$LOG"
