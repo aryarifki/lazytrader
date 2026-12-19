@@ -1,0 +1,119 @@
+{
+  "price_rows": 984901,
+  "tickers_in_prices": 984,
+  "stopped_trading_before_dec_2026": 38,
+  "stopped_before_jun_2026": 17,
+  "tickers_table_active": 943,
+  "tickers_table_inactive": 19,
+  "traded_in_study_window": 968,
+  "absent_from_feature_store": 636,
+  "absent_pct": 65.7,
+  "absent_from_signals": 748,
+  "absent_breakdown": {
+    "total": 636,
+    "would_pass_liquidity_filter": 275,
+    "illiquid_or_delisted": 361
+  },
+  "delisted_absent_sample": [
+    {
+      "ticker": "EDGE",
+      "last_price_date": "2026-11-30"
+    },
+    {
+      "ticker": "MTRA",
+      "last_price_date": "2026-11-09"
+    },
+    {
+      "ticker": "COWL",
+      "last_price_date": "2026-11-09"
+    },
+    {
+      "ticker": "DUCK",
+      "last_price_date": "2026-11-09"
+    },
+    {
+      "ticker": "ENVY",
+      "last_price_date": "2026-11-09"
+    },
+    {
+      "ticker": "UNIT",
+      "last_price_date": "2026-11-09"
+    },
+    {
+      "ticker": "TRIL",
+      "last_price_date": "2026-11-09"
+    },
+    {
+      "ticker": "GOLL",
+      "last_price_date": "2026-11-09"
+    },
+    {
+      "ticker": "TOYS",
+      "last_price_date": "2026-11-09"
+    },
+    {
+      "ticker": "TELE",
+      "last_price_date": "2026-11-09"
+    },
+    {
+      "ticker": "TDPM",
+      "last_price_date": "2026-11-09"
+    },
+    {
+      "ticker": "SUGI",
+      "last_price_date": "2026-11-09"
+    },
+    {
+      "ticker": "SRIL",
+      "last_price_date": "2026-11-09"
+    },
+    {
+      "ticker": "LCGP",
+      "last_price_date": "2026-11-09"
+    },
+    {
+      "ticker": "LMAS",
+      "last_price_date": "2026-11-09"
+    },
+    {
+      "ticker": "MABA",
+      "last_price_date": "2026-11-09"
+    },
+    {
+      "ticker": "SKYB",
+      "last_price_date": "2026-11-09"
+    },
+    {
+      "ticker": "PLAS",
+      "last_price_date": "2026-11-09"
+    },
+    {
+      "ticker": "SBAT",
+      "last_price_date": "2026-11-09"
+    },
+    {
+      "ticker": "CNTB",
+      "last_price_date": "2026-07-29"
+    },
+    {
+      "ticker": "CNTX",
+      "last_price_date": "2026-07-29"
+    },
+    {
+      "ticker": "MASA",
+      "last_price_date": "2025-10-29"
+    },
+    {
+      "ticker": "MFIN",
+      "last_price_date": "2025-10-01"
+    },
+    {
+      "ticker": "MYRXP",
+      "last_price_date": "2025-07-18"
+    },
+    {
+      "ticker": "NIPS",
+      "last_price_date": "2025-07-18"
+    }
+  ]
+}

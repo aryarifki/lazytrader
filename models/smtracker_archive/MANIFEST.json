@@ -2,8 +2,8 @@
   "created_at": "2026-12-19T16:30:42.026406+00:00",
   "source_root": "/root/SMtracker",
   "destination_root": "/root/lazytrader/models/smtracker_archive",
-  "artifact_count": 43,
-  "total_bytes": 4648418,
+  "artifact_count": 45,
+  "total_bytes": 4673176,
   "artifacts": [
     {
       "path": "models/classifier_win_prob.joblib",
@@ -305,7 +305,21 @@
       "sha256": "6ee5d5010008bab5bf733dc13b1814ed608dd38bd2e00ef426b798cff30acfd4",
       "mtime": "2026-12-19T16:31:22.582767+00:00",
       "source": "postgresql://bandarmology/ml_model_registry (JSON export)"
+    },
+    {
+      "path": "src/idx_bandarmology/ml_feature_extractor.py",
+      "size": 23894,
+      "sha256": "382d343359885692b417ec8ca0f6b0793112b3109319a64ec839b33328add77c",
+      "mtime": "2026-11-23T17:31:00.487315+00:00",
+      "source": "/root/SMtracker/src/idx_bandarmology/ml_feature_extractor.py"
+    },
+    {
+      "path": "src/idx_bandarmology/__init__.py",
+      "size": 864,
+      "sha256": "7fb5b7601e7a1be4b7a39599e6a480c4a1371c297402587960f9c8bff53f83d7",
+      "mtime": "2026-10-01T04:59:34+00:00",
+      "source": "/root/SMtracker/src/idx_bandarmology/__init__.py"
     }
   ],
-  "updated_at": "2026-12-19T16:31:22.582785+00:00"
+  "updated_at": "2026-12-19T16:53:30.948777+00:00"
 }

@@ -1,0 +1,99 @@
+{
+  "generated_at": "2026-12-19T16:51:48.992253+00:00",
+  "broker_flow": {
+    "rows": 152980,
+    "available_next_day": 51400,
+    "backfilled_later": 101580,
+    "max_lag_days": 342,
+    "avg_lag_days": 87.19
+  },
+  "broker_flow_in_feature_store": {
+    "used_rows": 35763,
+    "consumed_before_available": 25383,
+    "consumed_before_available_pct": 70.98,
+    "consumed_over_one_day_late": 23911,
+    "consumed_over_one_day_late_pct": 66.86
+  },
+  "ksei_monthly": {
+    "min_publication_lag_days": 10,
+    "max_publication_lag_days": 10,
+    "null_published_at": 11,
+    "published_at_is_estimated": 10050,
+    "rows": 10050
+  },
+  "ownership_pit": {
+    "rows_with_ownership_as_of_after_as_of_date": 0,
+    "ownership_missing": 18403,
+    "rows": 55645
+  },
+  "labels": {
+    "rows": 604,
+    "created_after_barrier_resolution": 576,
+    "max_created_lag_days": 47
+  },
+  "corporate_actions": {
+    "checked": 6,
+    "unadjusted": 6,
+    "detail": [
+      {
+        "ticker": "PBSA",
+        "ex_date": "2026-10-14",
+        "split_factor": 2.0,
+        "prev_close": 845.0,
+        "next_close": 384.0,
+        "implied_ratio": 0.4544,
+        "prices_split_adjusted": false
+      },
+      {
+        "ticker": "MLPT",
+        "ex_date": "2026-07-21",
+        "split_factor": 25.0,
+        "prev_close": 25950.0,
+        "next_close": 1300.0,
+        "implied_ratio": 0.0501,
+        "prices_split_adjusted": false
+      },
+      {
+        "ticker": "RMKE",
+        "ex_date": "2026-07-17",
+        "split_factor": 5.0,
+        "prev_close": 2480.0,
+        "next_close": 444.0,
+        "implied_ratio": 0.179,
+        "prices_split_adjusted": false
+      },
+      {
+        "ticker": "RAJA",
+        "ex_date": "2026-07-16",
+        "split_factor": 5.0,
+        "prev_close": 4600.0,
+        "next_close": 875.0,
+        "implied_ratio": 0.1902,
+        "prices_split_adjusted": false
+      },
+      {
+        "ticker": "DSSA",
+        "ex_date": "2026-04-09",
+        "split_factor": 25.0,
+        "prev_close": 67000.0,
+        "next_close": 3120.0,
+        "implied_ratio": 0.0466,
+        "prices_split_adjusted": false
+      },
+      {
+        "ticker": "BUAH",
+        "ex_date": "2025-10-22",
+        "split_factor": 2.0,
+        "prev_close": 1400.0,
+        "next_close": 690.0,
+        "implied_ratio": 0.4929,
+        "prices_split_adjusted": false
+      }
+    ]
+  },
+  "training_set_impact": {
+    "labelled_rows_with_features": 602,
+    "rows_whose_broker_flow_was_fetched_after_signal_date": 227,
+    "pct": 37.71
+  }
+}

@@ -1,0 +1,167 @@
+{
+  "summary": {
+    "n_rows_total": 514,
+    "n_folds_requested": 5,
+    "n_folds_evaluated": 4,
+    "roc_auc_mean": 0.5358,
+    "roc_auc_std": 0.0992,
+    "roc_auc_min": 0.3864,
+    "roc_auc_max": 0.6332,
+    "brier_mean": 0.35,
+    "pooled_roc_auc_reported_separately": "not computed on purpose: pooling hides fold instability",
+    "gate_thresholds": {
+      "MIN_ROC_AUC": 0.55,
+      "MAX_FOLD_ROC_STD": 0.08
+    },
+    "gate_passed": false,
+    "embargo_sensitivity": {
+      "0": {
+        "folds": 4,
+        "train_test_sizes": [
+          [
+            45,
+            145
+          ],
+          [
+            83,
+            38
+          ],
+          [
+            144,
+            120
+          ],
+          [
+            285,
+            67
+          ]
+        ]
+      },
+      "3": {
+        "folds": 3,
+        "train_test_sizes": [
+          [
+            6,
+            38
+          ],
+          [
+            45,
+            120
+          ],
+          [
+            144,
+            67
+          ]
+        ]
+      },
+      "5": {
+        "folds": 1,
+        "train_test_sizes": [
+          [
+            83,
+            67
+          ]
+        ]
+      },
+      "10": {
+        "folds": 0,
+        "train_test_sizes": []
+      }
+    },
+    "unique_signal_dates": 35,
+    "note_data_scarcity": "514 usable labels spread over 35 unique signal dates. A 10-day embargo on top of purging leaves zero folds, so the discipline cannot be exercised at this sample size."
+  },
+  "folds": [
+    {
+      "fold": 1,
+      "n_train": 45,
+      "n_test": 145,
+      "train_dates": [
+        "2026-09-19",
+        "2026-09-21"
+      ],
+      "test_dates": [
+        "2026-09-23",
+        "2026-09-24"
+      ],
+      "train_end_before_test_start": true,
+      "purge_candidates": 144,
+      "purged_immature_labels": 99,
+      "leakage_train_t1_after_test_start": 0,
+      "roc_auc": 0.6332,
+      "pr_auc": 0.3326,
+      "brier": 0.2968,
+      "base_rate": 0.2759,
+      "oos_wins": 40,
+      "oos_rows": 145
+    },
+    {
+      "fold": 2,
+      "n_train": 83,
+      "n_test": 38,
+      "train_dates": [
+        "2026-09-19",
+        "2026-09-23"
+      ],
+      "test_dates": [
+        "2026-09-25",
+        "2026-09-25"
+      ],
+      "train_end_before_test_start": true,
+      "purge_candidates": 289,
+      "purged_immature_labels": 206,
+      "leakage_train_t1_after_test_start": 0,
+      "roc_auc": 0.506,
+      "pr_auc": 0.3709,
+      "brier": 0.4152,
+      "base_rate": 0.3684,
+      "oos_wins": 14,
+      "oos_rows": 38
+    },
+    {
+      "fold": 3,
+      "n_train": 144,
+      "n_test": 120,
+      "train_dates": [
+        "2026-09-19",
+        "2026-09-24"
+      ],
+      "test_dates": [
+        "2026-09-26",
+        "2026-09-29"
+      ],
+      "train_end_before_test_start": true,
+      "purge_candidates": 327,
+      "purged_immature_labels": 183,
+      "leakage_train_t1_after_test_start": 0,
+      "roc_auc": 0.6175,
+      "pr_auc": 0.5383,
+      "brier": 0.3275,
+      "base_rate": 0.4,
+      "oos_wins": 48,
+      "oos_rows": 120
+    },
+    {
+      "fold": 4,
+      "n_train": 285,
+      "n_test": 67,
+      "train_dates": [
+        "2026-09-19",
+        "2026-09-28"
+      ],
+      "test_dates": [
+        "2026-09-30",
+        "2026-12-10"
+      ],
+      "train_end_before_test_start": true,
+      "purge_candidates": 447,
+      "purged_immature_labels": 162,
+      "leakage_train_t1_after_test_start": 0,
+      "roc_auc": 0.3864,
+      "pr_auc": 0.2916,
+      "brier": 0.3606,
+      "base_rate": 0.3433,
+      "oos_wins": 23,
+      "oos_rows": 67
+    }
+  ]
+}

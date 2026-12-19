@@ -1,0 +1,225 @@
+{
+  "cost_model": {
+    "commission_per_side": 0.0015,
+    "slippage_per_side": 0.002,
+    "friction_round_trip": 0.007,
+    "lot_size": 100,
+    "tick_ladder": "IDX post-2021",
+    "capital_per_trade": 10000000.0,
+    "entry": "T+1 open",
+    "exit": "first barrier touch, else horizon close"
+  },
+  "costless": {
+    "trades": 560,
+    "win_rate_pct": 27.86,
+    "mean_return_pct": -2.6852,
+    "median_return_pct": -4.3873,
+    "expectancy_pct": -2.6852,
+    "profit_factor": 0.3977,
+    "total_pnl_idr": -149419100.0,
+    "cumulative_return_pct": -1503.7218,
+    "max_drawdown_pct": -1498.7114,
+    "worst_trade_pct": -23.9583
+  },
+  "costed": {
+    "trades": 560,
+    "win_rate_pct": 26.96,
+    "mean_return_pct": -3.3852,
+    "median_return_pct": -5.0873,
+    "expectancy_pct": -3.3852,
+    "profit_factor": 0.3181,
+    "total_pnl_idr": -187667921.45,
+    "cumulative_return_pct": -1895.7219,
+    "max_drawdown_pct": -1890.0115,
+    "worst_trade_pct": -24.6583
+  },
+  "not_filled": {
+    "count": 42,
+    "by_reason": {
+      "t1_open_not_tradable": 41,
+      "t1_open_at_arb_locked": 1
+    },
+    "detail": [
+      {
+        "signal_id": "SIG-MGRO-20260919",
+        "reason": "t1_open_not_tradable"
+      },
+      {
+        "signal_id": "SIG-MKPI-20260919",
+        "reason": "t1_open_not_tradable"
+      },
+      {
+        "signal_id": "SIG-PACK-20260919",
+        "reason": "t1_open_not_tradable"
+      },
+      {
+        "signal_id": "SIG-SMKM-20260919",
+        "reason": "t1_open_not_tradable"
+      },
+      {
+        "signal_id": "SIG-MKPI-20260920",
+        "reason": "t1_open_not_tradable"
+      },
+      {
+        "signal_id": "SIG-PACK-20260920",
+        "reason": "t1_open_not_tradable"
+      },
+      {
+        "signal_id": "SIG-SMKM-20260920",
+        "reason": "t1_open_not_tradable"
+      },
+      {
+        "signal_id": "SIG-BISI-20260921",
+        "reason": "t1_open_not_tradable"
+      },
+      {
+        "signal_id": "SIG-JRPT-20260921",
+        "reason": "t1_open_not_tradable"
+      },
+      {
+        "signal_id": "SIG-LIFE-20260921",
+        "reason": "t1_open_not_tradable"
+      },
+      {
+        "signal_id": "SIG-MKPI-20260921",
+        "reason": "t1_open_not_tradable"
+      },
+      {
+        "signal_id": "SIG-PACK-20260921",
+        "reason": "t1_open_not_tradable"
+      },
+      {
+        "signal_id": "SIG-SMKM-20260921",
+        "reason": "t1_open_not_tradable"
+      },
+      {
+        "signal_id": "SIG-SOFA-20260921",
+        "reason": "t1_open_not_tradable"
+      },
+      {
+        "signal_id": "SIG-BIKE-20260923",
+        "reason": "t1_open_not_tradable"
+      },
+      {
+        "signal_id": "SIG-JRPT-20260923",
+        "reason": "t1_open_not_tradable"
+      },
+      {
+        "signal_id": "SIG-PACK-20260923",
+        "reason": "t1_open_not_tradable"
+      },
+      {
+        "signal_id": "SIG-SPRE-20260923",
+        "reason": "t1_open_not_tradable"
+      },
+      {
+        "signal_id": "SIG-ADES-20260924",
+        "reason": "t1_open_not_tradable"
+      },
+      {
+        "signal_id": "SIG-BIKE-20260924",
+        "reason": "t1_open_not_tradable"
+      },
+      {
+        "signal_id": "SIG-GRPM-20260924",
+        "reason": "t1_open_not_tradable"
+      },
+      {
+        "signal_id": "SIG-JRPT-20260924",
+        "reason": "t1_open_not_tradable"
+      },
+      {
+        "signal_id": "SIG-MEJA-20260924",
+        "reason": "t1_open_not_tradable"
+      },
+      {
+        "signal_id": "SIG-PACK-20260924",
+        "reason": "t1_open_not_tradable"
+      },
+      {
+        "signal_id": "SIG-GRPM-20260925",
+        "reason": "t1_open_not_tradable"
+      },
+      {
+        "signal_id": "SIG-PRDA-20260925",
+        "reason": "t1_open_not_tradable"
+      },
+      {
+        "signal_id": "SIG-JTPE-20260926",
+        "reason": "t1_open_not_tradable"
+      },
+      {
+        "signal_id": "SIG-PRDA-20260926",
+        "reason": "t1_open_not_tradable"
+      },
+      {
+        "signal_id": "SIG-ADMF-20260928",
+        "reason": "t1_open_not_tradable"
+      },
+      {
+        "signal_id": "SIG-AGII-20260928",
+        "reason": "t1_open_not_tradable"
+      },
+      {
+        "signal_id": "SIG-EURO-20260928",
+        "reason": "t1_open_not_tradable"
+      },
+      {
+        "signal_id": "SIG-HBAT-20260928",
+        "reason": "t1_open_not_tradable"
+      },
+      {
+        "signal_id": "SIG-MKAP-20260928",
+        "reason": "t1_open_not_tradable"
+      },
+      {
+        "signal_id": "SIG-SPRE-20260928",
+        "reason": "t1_open_not_tradable"
+      },
+      {
+        "signal_id": "SIG-MEJA-20260929",
+        "reason": "t1_open_not_tradable"
+      },
+      {
+        "signal_id": "SIG-MGLV-20260929",
+        "reason": "t1_open_not_tradable"
+      },
+      {
+        "signal_id": "SIG-MKAP-20260929",
+        "reason": "t1_open_not_tradable"
+      },
+      {
+        "signal_id": "SIG-MKPI-20260929",
+        "reason": "t1_open_not_tradable"
+      },
+      {
+        "signal_id": "SIG-TSPC-20260929",
+        "reason": "t1_open_not_tradable"
+      },
+      {
+        "signal_id": "SIG-ENRG-20261002",
+        "reason": "t1_open_at_arb_locked"
+      },
+      {
+        "signal_id": "SIG-AEGS-20261007",
+        "reason": "t1_open_not_tradable"
+      },
+      {
+        "signal_id": "SIG-HBAT-20261008",
+        "reason": "t1_open_not_tradable"
+      }
+    ]
+  },
+  "by_exit_reason": {
+    "count": {
+      "horizon_end": 66,
+      "lower_barrier": 360,
+      "upper_barrier": 134
+    },
+    "mean": {
+      "horizon_end": -0.013545,
+      "lower_barrier": -0.073647,
+      "upper_barrier": 0.063057
+    }
+  }
+}

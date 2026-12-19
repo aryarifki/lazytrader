@@ -1,0 +1,84 @@
+{
+  "bar_level_lookahead_passed": true,
+  "cases": [
+    {
+      "ticker": "PRDA",
+      "as_of": "2026-10-22",
+      "features_compared": 58,
+      "delete_future_diffs": [],
+      "mutate_future_diffs": []
+    },
+    {
+      "ticker": "BBCA",
+      "as_of": "2026-11-25",
+      "features_compared": 58,
+      "delete_future_diffs": [],
+      "mutate_future_diffs": []
+    },
+    {
+      "ticker": "RMKE",
+      "as_of": "2026-07-17",
+      "features_compared": 58,
+      "delete_future_diffs": [],
+      "mutate_future_diffs": []
+    }
+  ],
+  "availability_leak": {
+    "note": "extractor filters by data date, not by fetched_at; any diff here is a real lookahead in the shipped pipeline",
+    "contaminated_cases": 1,
+    "cases": [
+      {
+        "ticker": "PRDA",
+        "as_of": "2026-10-22",
+        "flow_rows_used_by_pipeline": 139,
+        "flow_rows_actually_available": 139,
+        "diff": []
+      },
+      {
+        "ticker": "BBCA",
+        "as_of": "2026-11-25",
+        "flow_rows_used_by_pipeline": 279,
+        "flow_rows_actually_available": 279,
+        "diff": []
+      },
+      {
+        "ticker": "RMKE",
+        "as_of": "2026-07-17",
+        "flow_rows_used_by_pipeline": 67,
+        "flow_rows_actually_available": 0,
+        "diff": [
+          {
+            "feature": "cum_foreign_20d",
+            "baseline": 8.33,
+            "variant": null
+          },
+          {
+            "feature": "cum_foreign_5d",
+            "baseline": -5.87,
+            "variant": null
+          },
+          {
+            "feature": "foreign_net_pct_1d",
+            "baseline": -14.82,
+            "variant": null
+          },
+          {
+            "feature": "foreign_net_pct_5d",
+            "baseline": -7.77,
+            "variant": null
+          },
+          {
+            "feature": "foreign_zscore",
+            "baseline": -0.76,
+            "variant": null
+          },
+          {
+            "feature": "persistence_5d",
+            "baseline": 0.2,
+            "variant": null
+          }
+        ]
+      }
+    ]
+  }
+}
