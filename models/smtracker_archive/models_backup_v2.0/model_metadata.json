@@ -1,0 +1,327 @@
+{
+  "created_at": "2026-10-19 20:20:46 WIB",
+  "model_version": "v2.0-regime-aware",
+  "sample_size": 525,
+  "scale_pos_weight": 6.29,
+  "feature_columns": [
+    "rsi",
+    "mfi",
+    "cmf",
+    "ts_score",
+    "vr",
+    "atr_pct",
+    "obv_up",
+    "wyckoff_phase_ord",
+    "wyckoff_conf",
+    "vcp_grade_ord",
+    "vcp_score",
+    "phase_bonus",
+    "sm_score",
+    "foreign_zscore",
+    "foreign_hhi",
+    "hmm_acc_prob",
+    "hmm_dist_prob",
+    "persistence_5d",
+    "sec_score",
+    "rs_score",
+    "regime_mult",
+    "composite_score",
+    "gate_penalty",
+    "fund_penalty",
+    "big_cap_bonus",
+    "market_state_ord",
+    "cumulative_foreign_flow_t",
+    "daily_foreign_flow_t",
+    "target_rr",
+    "tp_pct",
+    "sl_pct"
+  ],
+  "n_features": 31,
+  "metrics_oos": {
+    "roc_auc": 0.4388,
+    "pr_auc": 0.1265,
+    "brier_score": 0.1541,
+    "optimal_threshold": 0.48,
+    "win_rate_at_optimal": 5.0,
+    "filtered_rate_pct": 94.3,
+    "mae_error_pct": 9.09,
+    "mfe_error_pct": 12.16
+  },
+  "feature_importances": {
+    "cmf": 0.0038,
+    "vcp_grade_ord": 0.003,
+    "ts_score": 0.0027,
+    "rsi": 0.0023,
+    "sl_pct": 0.0023,
+    "sm_score": 0.0023,
+    "tp_pct": 0.0023,
+    "mfi": 0.0015,
+    "vr": 0.0,
+    "atr_pct": 0.0,
+    "obv_up": 0.0,
+    "wyckoff_phase_ord": 0.0,
+    "wyckoff_conf": 0.0,
+    "vcp_score": 0.0,
+    "phase_bonus": 0.0,
+    "foreign_zscore": 0.0,
+    "foreign_hhi": 0.0,
+    "hmm_acc_prob": 0.0,
+    "hmm_dist_prob": 0.0,
+    "persistence_5d": 0.0,
+    "sec_score": 0.0,
+    "rs_score": 0.0,
+    "regime_mult": 0.0,
+    "composite_score": 0.0,
+    "gate_penalty": 0.0,
+    "fund_penalty": 0.0,
+    "big_cap_bonus": 0.0,
+    "market_state_ord": 0.0,
+    "cumulative_foreign_flow_t": 0.0,
+    "daily_foreign_flow_t": 0.0,
+    "target_rr": -0.0034
+  },
+  "feature_stats": {
+    "rsi": {
+      "mean": 49.1971,
+      "std": 13.9985,
+      "min": 9.7,
+      "max": 87.8
+    },
+    "mfi": {
+      "mean": 53.5322,
+      "std": 18.7413,
+      "min": 4.7,
+      "max": 91.9
+    },
+    "cmf": {
+      "mean": 0.0752,
+      "std": 0.2346,
+      "min": -0.8585,
+      "max": 0.5931
+    },
+    "ts_score": {
+      "mean": 56.9962,
+      "std": 16.9918,
+      "min": 11.0,
+      "max": 89.0
+    },
+    "vr": {
+      "mean": 1.0302,
+      "std": 0.3059,
+      "min": 0.3,
+      "max": 4.55
+    },
+    "atr_pct": {
+      "mean": 0.1296,
+      "std": 0.7663,
+      "min": 0.0,
+      "max": 7.54
+    },
+    "obv_up": {
+      "mean": 0.0267,
+      "std": 0.1611,
+      "min": 0.0,
+      "max": 1.0
+    },
+    "wyckoff_phase_ord": {
+      "mean": 2.3543,
+      "std": 0.6957,
+      "min": 2.0,
+      "max": 5.0
+    },
+    "wyckoff_conf": {
+      "mean": 50.0724,
+      "std": 1.6569,
+      "min": 50.0,
+      "max": 88.0
+    },
+    "vcp_grade_ord": {
+      "mean": 0.3238,
+      "std": 0.6094,
+      "min": 0.0,
+      "max": 3.0
+    },
+    "vcp_score": {
+      "mean": 0.5333,
+      "std": 4.5879,
+      "min": 0.0,
+      "max": 40.0
+    },
+    "phase_bonus": {
+      "mean": 0.5619,
+      "std": 3.4252,
+      "min": 0.0,
+      "max": 25.0
+    },
+    "sm_score": {
+      "mean": 61.6095,
+      "std": 23.41,
+      "min": 10.0,
+      "max": 100.0
+    },
+    "foreign_zscore": {
+      "mean": -0.0092,
+      "std": 1.2095,
+      "min": -3.37,
+      "max": 4.35
+    },
+    "foreign_hhi": {
+      "mean": 0.15,
+      "std": 0.0,
+      "min": 0.15,
+      "max": 0.15
+    },
+    "hmm_acc_prob": {
+      "mean": 0.33,
+      "std": 0.0,
+      "min": 0.33,
+      "max": 0.33
+    },
+    "hmm_dist_prob": {
+      "mean": 0.33,
+      "std": 0.0,
+      "min": 0.33,
+      "max": 0.33
+    },
+    "persistence_5d": {
+      "mean": 0.0015,
+      "std": 0.0349,
+      "min": 0.0,
+      "max": 0.8
+    },
+    "sec_score": {
+      "mean": 58.659,
+      "std": 15.1709,
+      "min": 30.0,
+      "max": 70.0
+    },
+    "rs_score": {
+      "mean": 50.1105,
+      "std": 2.6959,
+      "min": 30.0,
+      "max": 70.0
+    },
+    "regime_mult": {
+      "mean": 0.9956,
+      "std": 0.0249,
+      "min": 0.85,
+      "max": 1.0
+    },
+    "composite_score": {
+      "mean": 45.3295,
+      "std": 9.4687,
+      "min": 20.0,
+      "max": 77.0
+    },
+    "gate_penalty": {
+      "mean": 0.0,
+      "std": 0.0,
+      "min": 0.0,
+      "max": 0.0
+    },
+    "fund_penalty": {
+      "mean": 0.0133,
+      "std": 0.3052,
+      "min": 0.0,
+      "max": 7.0
+    },
+    "big_cap_bonus": {
+      "mean": 0.0914,
+      "std": 1.0434,
+      "min": 0.0,
+      "max": 12.0
+    },
+    "market_state_ord": {
+      "mean": 2.0,
+      "std": 0.0,
+      "min": 2.0,
+      "max": 2.0
+    },
+    "cumulative_foreign_flow_t": {
+      "mean": -65.5078,
+      "std": 1.8743,
+      "min": -72.9892,
+      "max": -63.0811
+    },
+    "daily_foreign_flow_t": {
+      "mean": -0.8501,
+      "std": 0.5677,
+      "min": -1.7745,
+      "max": -0.1205
+    },
+    "target_rr": {
+      "mean": 2.4479,
+      "std": 0.2871,
+      "min": 0.16,
+      "max": 2.67
+    },
+    "tp_pct": {
+      "mean": 15.787,
+      "std": 8.3394,
+      "min": 2.7,
+      "max": 75.43
+    },
+    "sl_pct": {
+      "mean": 7.1124,
+      "std": 7.6165,
+      "min": 1.08,
+      "max": 94.88
+    }
+  },
+  "guardrails": {
+    "feature_importance_drift": {
+      "status": "PASS",
+      "threshold": 0.25,
+      "dominant_features": [],
+      "max_relative_share": 0.1881,
+      "relative_importances": {
+        "cmf": 0.1881,
+        "vcp_grade_ord": 0.1485,
+        "ts_score": 0.1337,
+        "rsi": 0.1139,
+        "sl_pct": 0.1139,
+        "sm_score": 0.1139,
+        "tp_pct": 0.1139,
+        "mfi": 0.0743,
+        "vr": 0.0,
+        "atr_pct": 0.0,
+        "obv_up": 0.0,
+        "wyckoff_phase_ord": 0.0,
+        "wyckoff_conf": 0.0,
+        "vcp_score": 0.0,
+        "phase_bonus": 0.0,
+        "foreign_zscore": 0.0,
+        "foreign_hhi": 0.0,
+        "hmm_acc_prob": 0.0,
+        "hmm_dist_prob": 0.0,
+        "persistence_5d": 0.0,
+        "sec_score": 0.0,
+        "rs_score": 0.0,
+        "regime_mult": 0.0,
+        "composite_score": 0.0,
+        "gate_penalty": 0.0,
+        "fund_penalty": 0.0,
+        "big_cap_bonus": 0.0,
+        "market_state_ord": 0.0,
+        "cumulative_foreign_flow_t": 0.0,
+        "daily_foreign_flow_t": 0.0,
+        "target_rr": 0.0
+      }
+    },
+    "sample_weighting": {
+      "applied": true,
+      "multipliers": {
+        "CRASH": 2.5,
+        "WARNING": 1.5,
+        "NORMAL": 1.0,
+        "OTHER": 1.2
+      },
+      "sample_counts": {
+        "CRASH": 525,
+        "WARNING": 0,
+        "NORMAL": 0,
+        "OTHER": 0
+      }
+    }
+  }
+}

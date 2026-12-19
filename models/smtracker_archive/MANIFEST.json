@@ -1,0 +1,311 @@
+{
+  "created_at": "2026-12-19T16:30:42.026406+00:00",
+  "source_root": "/root/SMtracker",
+  "destination_root": "/root/lazytrader/models/smtracker_archive",
+  "artifact_count": 43,
+  "total_bytes": 4648418,
+  "artifacts": [
+    {
+      "path": "models/classifier_win_prob.joblib",
+      "size": 398244,
+      "sha256": "8f7faacc44de05db652120e1b757db215a94ff1370b54fd82679232b9a369010",
+      "mtime": "2026-10-19T13:17:21.998521+00:00",
+      "source": "/root/SMtracker/models/classifier_win_prob.joblib"
+    },
+    {
+      "path": "models/model_metadata.json",
+      "size": 4584,
+      "sha256": "2610f4fe96bdb05df78f677de6724163ecc1ea8dd4dcefcf2833630c2044d99e",
+      "mtime": "2026-10-19T13:17:21.995188+00:00",
+      "source": "/root/SMtracker/models/model_metadata.json"
+    },
+    {
+      "path": "models/regressor_mae.joblib",
+      "size": 148800,
+      "sha256": "0e4bace06b30cffecc867970416237f70bda706703b1cd957f9a7c91499b1cb8",
+      "mtime": "2026-10-19T13:17:21.991854+00:00",
+      "source": "/root/SMtracker/models/regressor_mae.joblib"
+    },
+    {
+      "path": "models/regressor_mfe.joblib",
+      "size": 120800,
+      "sha256": "53f173a08e8f4f9baf4d393b5a90ca14212cb5b0b74239a9cf752cf9ab30ddf5",
+      "mtime": "2026-10-19T13:17:21.995188+00:00",
+      "source": "/root/SMtracker/models/regressor_mfe.joblib"
+    },
+    {
+      "path": "models/v2.0/classifier_win_prob.joblib",
+      "size": 414994,
+      "sha256": "38a1b8efdb9c7847fd1904baefd7b929c66b4dd5fe4153e9534f6de61cdd852d",
+      "mtime": "2026-11-05T05:59:38.421169+00:00",
+      "source": "/root/SMtracker/models/v2.0/classifier_win_prob.joblib"
+    },
+    {
+      "path": "models/v2.0/model_metadata.json",
+      "size": 2559,
+      "sha256": "01c93d8e9484a70c912bf62afb7225feafe09c0c5a2a97d41341d900255d74da",
+      "mtime": "2026-11-05T09:06:32.981002+00:00",
+      "source": "/root/SMtracker/models/v2.0/model_metadata.json"
+    },
+    {
+      "path": "models/v2.0/regressor_mae.joblib",
+      "size": 131190,
+      "sha256": "7f295833394ec89f9091dfde83b57a66633c8110bc73547dca7f87bcc522cf22",
+      "mtime": "2026-11-05T05:59:38.437169+00:00",
+      "source": "/root/SMtracker/models/v2.0/regressor_mae.joblib"
+    },
+    {
+      "path": "models/v2.0/regressor_mfe.joblib",
+      "size": 133654,
+      "sha256": "63704b8572fa761b2339a8934b364fb8190ebe7e9f728a53765189d53487e121",
+      "mtime": "2026-11-05T05:59:38.453168+00:00",
+      "source": "/root/SMtracker/models/v2.0/regressor_mfe.joblib"
+    },
+    {
+      "path": "models_backup_v1.5/classifier_win_prob.joblib",
+      "size": 398244,
+      "sha256": "8f7faacc44de05db652120e1b757db215a94ff1370b54fd82679232b9a369010",
+      "mtime": "2026-10-19T13:17:21.998521+00:00",
+      "source": "/root/SMtracker/models_backup_v1.5/classifier_win_prob.joblib"
+    },
+    {
+      "path": "models_backup_v1.5/model_metadata.json",
+      "size": 4584,
+      "sha256": "2610f4fe96bdb05df78f677de6724163ecc1ea8dd4dcefcf2833630c2044d99e",
+      "mtime": "2026-10-19T13:17:21.995188+00:00",
+      "source": "/root/SMtracker/models_backup_v1.5/model_metadata.json"
+    },
+    {
+      "path": "models_backup_v1.5/regressor_mae.joblib",
+      "size": 148800,
+      "sha256": "0e4bace06b30cffecc867970416237f70bda706703b1cd957f9a7c91499b1cb8",
+      "mtime": "2026-10-19T13:17:21.991854+00:00",
+      "source": "/root/SMtracker/models_backup_v1.5/regressor_mae.joblib"
+    },
+    {
+      "path": "models_backup_v1.5/regressor_mfe.joblib",
+      "size": 120800,
+      "sha256": "53f173a08e8f4f9baf4d393b5a90ca14212cb5b0b74239a9cf752cf9ab30ddf5",
+      "mtime": "2026-10-19T13:17:21.995188+00:00",
+      "source": "/root/SMtracker/models_backup_v1.5/regressor_mfe.joblib"
+    },
+    {
+      "path": "models_backup_v2.0/classifier_win_prob.joblib",
+      "size": 420724,
+      "sha256": "a3d93376cd8c048e7e62ef43ae8fcc3cc84d3f94e1b8c8efc33a1828bd6e55b3",
+      "mtime": "2026-10-19T13:20:44.331874+00:00",
+      "source": "/root/SMtracker/models_backup_v2.0/classifier_win_prob.joblib"
+    },
+    {
+      "path": "models_backup_v2.0/model_metadata.json",
+      "size": 6530,
+      "sha256": "32852cabdac86abe4fd9372858ce688116e26b344c4dc27b5cfdec9092e1f031",
+      "mtime": "2026-10-19T13:20:46.075208+00:00",
+      "source": "/root/SMtracker/models_backup_v2.0/model_metadata.json"
+    },
+    {
+      "path": "models_backup_v2.0/regressor_mae.joblib",
+      "size": 146806,
+      "sha256": "0195b33f4175f96c7fa74d33736cd37cd15fdd33065bdbc8130559bb4b5f01bc",
+      "mtime": "2026-10-19T13:20:44.351874+00:00",
+      "source": "/root/SMtracker/models_backup_v2.0/regressor_mae.joblib"
+    },
+    {
+      "path": "models_backup_v2.0/regressor_mfe.joblib",
+      "size": 109846,
+      "sha256": "6640f93829af0ddc22fab300da7bbca463de116436302a4fbf381581d93c90a0",
+      "mtime": "2026-10-19T13:20:44.371874+00:00",
+      "source": "/root/SMtracker/models_backup_v2.0/regressor_mfe.joblib"
+    },
+    {
+      "path": "data/ml_dataset_clean.parquet",
+      "size": 248825,
+      "sha256": "c8a785b3e2fee39bcd25dba2d9547ee182319eced6dfcf8b843014fe92b3e945",
+      "mtime": "2026-12-17T16:45:32.621730+00:00",
+      "source": "/root/SMtracker/data/ml_dataset_clean.parquet"
+    },
+    {
+      "path": "data/ml_dataset_clean.csv",
+      "size": 308492,
+      "sha256": "fcd41b8710c1abbeccb2937ef8d4d073da5febed982a60c62d5636c2f610ac0e",
+      "mtime": "2026-12-17T16:45:32.613730+00:00",
+      "source": "/root/SMtracker/data/ml_dataset_clean.csv"
+    },
+    {
+      "path": "data/ml_dataset_legacy_backup.parquet",
+      "size": 67542,
+      "sha256": "a976515ed99e5234b322507c1c6ef50ad457e638a36bc453875539cee88fdf8c",
+      "mtime": "2026-10-19T13:13:33.485164+00:00",
+      "source": "/root/SMtracker/data/ml_dataset_legacy_backup.parquet"
+    },
+    {
+      "path": "data/expanded_labels.parquet",
+      "size": 646297,
+      "sha256": "63084a168bc768c85f96cdce84cf6518fb9d781b25658d2b05a926919982929a",
+      "mtime": "2026-12-01T04:49:19.631315+00:00",
+      "source": "/root/SMtracker/data/expanded_labels.parquet"
+    },
+    {
+      "path": "data/ml_dataset_manifest.json",
+      "size": 74,
+      "sha256": "9239478121610b3017cd4b662a8202b207c5accec12a2efe1d6c79a72007a56d",
+      "mtime": "2026-12-01T08:09:25.191904+00:00",
+      "source": "/root/SMtracker/data/ml_dataset_manifest.json"
+    },
+    {
+      "path": "data/backups/ml_labels_pre_wilder_20261127.csv",
+      "size": 141658,
+      "sha256": "9644ff52e7746267e4b16c5dd85bfa68581e85bc805f463fee6faf80ff4fe3fe",
+      "mtime": "2026-11-27T04:55:58.306198+00:00",
+      "source": "/root/SMtracker/data/backups/ml_labels_pre_wilder_20261127.csv"
+    },
+    {
+      "path": "tools/train_v2_models.py",
+      "size": 37156,
+      "sha256": "166a48a9cc0bbc6bc75c39e917d6626c6d58e77cb4479ebd2af7f0f29b393f75",
+      "mtime": "2026-11-27T03:27:26.297947+00:00",
+      "source": "/root/SMtracker/tools/train_v2_models.py"
+    },
+    {
+      "path": "tools/build_ml_features.py",
+      "size": 37424,
+      "sha256": "fbfd8c1516b655b6c82d764b5973093d1367d98e26467eae9b76a6cc859d65d4",
+      "mtime": "2026-11-27T03:22:30.705947+00:00",
+      "source": "/root/SMtracker/tools/build_ml_features.py"
+    },
+    {
+      "path": "tools/build_ml_labels.py",
+      "size": 20627,
+      "sha256": "7250d50a638662cf207c5e83d7e82b65fd16acd1eeca8d7aab5162077deb4e3c",
+      "mtime": "2026-11-27T04:55:51.626198+00:00",
+      "source": "/root/SMtracker/tools/build_ml_labels.py"
+    },
+    {
+      "path": "tools/materialize_mmd_features.py",
+      "size": 7928,
+      "sha256": "d371508939c00206a4b61ee3c19b4c521e2e082f64ed925a79fe7a388a6e465d",
+      "mtime": "2026-11-23T07:13:12.915936+00:00",
+      "source": "/root/SMtracker/tools/materialize_mmd_features.py"
+    },
+    {
+      "path": "tools/monitor_ml_features.py",
+      "size": 16145,
+      "sha256": "8985647cb8d60909a68a4ae9b89471cf9d875dd2688195e99bdb26a08ee9d6c3",
+      "mtime": "2026-11-23T17:37:09.255316+00:00",
+      "source": "/root/SMtracker/tools/monitor_ml_features.py"
+    },
+    {
+      "path": "tools/evaluate_shadow_models.py",
+      "size": 9377,
+      "sha256": "79c5a65ea3638b3a855082db9b705b5bd9bd497982a39580378f4060f194c250",
+      "mtime": "2026-11-07T12:08:04.754350+00:00",
+      "source": "/root/SMtracker/tools/evaluate_shadow_models.py"
+    },
+    {
+      "path": "export_ml_dataset.py",
+      "size": 25697,
+      "sha256": "e690bc4be5520a936fefe1e2c5686c07af77c08e17f1f14c93e2ae661b71557a",
+      "mtime": "2026-11-13T10:50:15.129968+00:00",
+      "source": "/root/SMtracker/export_ml_dataset.py"
+    },
+    {
+      "path": "auto_retrain.py",
+      "size": 24559,
+      "sha256": "69720c18f672feeff743a0916fd15715634826364d82e32f2ded908c14339748",
+      "mtime": "2026-11-27T03:22:49.493947+00:00",
+      "source": "/root/SMtracker/auto_retrain.py"
+    },
+    {
+      "path": "src/idx_bandarmology/purged_cv.py",
+      "size": 17841,
+      "sha256": "8cc13ed10ac9f4f23a91aea9b7f465f6f8bac30a604adbe0aead080d80a46e6a",
+      "mtime": "2026-11-27T03:27:15.821947+00:00",
+      "source": "/root/SMtracker/src/idx_bandarmology/purged_cv.py"
+    },
+    {
+      "path": "migrations/003_ml_labels.sql",
+      "size": 1749,
+      "sha256": "1d72fbe1410c5f8c51423416a3ca8fd494990d993d99c3bbeda30d8183bc2d03",
+      "mtime": "2026-11-07T11:59:55.050349+00:00",
+      "source": "/root/SMtracker/migrations/003_ml_labels.sql"
+    },
+    {
+      "path": "migrations/004_ml_features.sql",
+      "size": 2631,
+      "sha256": "d69e57a38fdbdf4475dfcca00e63b57669a54ccda0be7509f27464f588e8663b",
+      "mtime": "2026-11-07T12:00:01.498350+00:00",
+      "source": "/root/SMtracker/migrations/004_ml_features.sql"
+    },
+    {
+      "path": "migrations/005_ml_registries.sql",
+      "size": 9127,
+      "sha256": "523b728b2ce04eaf64266e3978843b6aabe5b119892f328b2cdf206ff02c760a",
+      "mtime": "2026-11-07T12:00:13.242350+00:00",
+      "source": "/root/SMtracker/migrations/005_ml_registries.sql"
+    },
+    {
+      "path": "migrations/006_ml_monitoring_logs.sql",
+      "size": 1000,
+      "sha256": "0e11c78cc9fb306eefcbc14b2946a3df97cdce891a419c2a8fe7dfd90b6d3c4e",
+      "mtime": "2026-11-07T12:00:18.338350+00:00",
+      "source": "/root/SMtracker/migrations/006_ml_monitoring_logs.sql"
+    },
+    {
+      "path": "migrations/008_mmd_daily_features.sql",
+      "size": 1025,
+      "sha256": "d8136be517e09e33ff37ceedc7001805dfcd4e5a6a0d5827a0fda24b5619def7",
+      "mtime": "2026-11-07T18:20:07.962361+00:00",
+      "source": "/root/SMtracker/migrations/008_mmd_daily_features.sql"
+    },
+    {
+      "path": "migrations/009_ml_features_mmd.sql",
+      "size": 777,
+      "sha256": "4f20ec29d008d6293797eec3b30d7a8fff173620a81246ddc926fb218394d9f6",
+      "mtime": "2026-11-07T18:30:01.390361+00:00",
+      "source": "/root/SMtracker/migrations/009_ml_features_mmd.sql"
+    },
+    {
+      "path": "migrations/010_ml_feature_registry_mmd.sql",
+      "size": 1463,
+      "sha256": "46b98cd79db1832cf737611cb7a094a784a8713de70ecf102d47b6f24eec30d5",
+      "mtime": "2026-11-23T17:36:58.815315+00:00",
+      "source": "/root/SMtracker/migrations/010_ml_feature_registry_mmd.sql"
+    },
+    {
+      "path": "debug/cron_labels.log",
+      "size": 34569,
+      "sha256": "4bc85b2d30c781fa84ab98dec30da7a8ecb352af437523654193e338b0d18508",
+      "mtime": "2026-12-18T23:00:15.510474+00:00",
+      "source": "/root/SMtracker/debug/cron_labels.log"
+    },
+    {
+      "path": "debug/cron_retrain.log",
+      "size": 5648,
+      "sha256": "20fde1bbc967d75c78998488061f0bd696c57210374d43f40904829f39df7c6c",
+      "mtime": "2026-12-05T19:00:06.341537+00:00",
+      "source": "/root/SMtracker/debug/cron_retrain.log"
+    },
+    {
+      "path": "db_ml_feature_monitoring_logs.json",
+      "size": 238167,
+      "sha256": "67918d1426227d02da25a8bd8d7ad16212832b16c770c32949a54f5b9a1e7d74",
+      "mtime": "2026-12-19T16:31:22.582501+00:00",
+      "source": "postgresql://bandarmology/ml_feature_monitoring_logs (JSON export)"
+    },
+    {
+      "path": "db_ml_feature_registry.json",
+      "size": 18776,
+      "sha256": "013cb9fdff71bc2dd9fb0c091a209d09d50e0d6a8159b2ea497959124f26433b",
+      "mtime": "2026-12-19T16:31:22.582676+00:00",
+      "source": "postgresql://bandarmology/ml_feature_registry (JSON export)"
+    },
+    {
+      "path": "db_ml_model_registry.json",
+      "size": 12685,
+      "sha256": "6ee5d5010008bab5bf733dc13b1814ed608dd38bd2e00ef426b798cff30acfd4",
+      "mtime": "2026-12-19T16:31:22.582767+00:00",
+      "source": "postgresql://bandarmology/ml_model_registry (JSON export)"
+    }
+  ],
+  "updated_at": "2026-12-19T16:31:22.582785+00:00"
+}

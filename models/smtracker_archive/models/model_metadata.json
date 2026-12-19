@@ -1,0 +1,247 @@
+{
+  "created_at": "2026-10-12 22:14:02 WIB",
+  "model_version": "v1.5-purged-calibrated",
+  "sample_size": 417,
+  "scale_pos_weight": 5.42,
+  "feature_columns": [
+    "rsi",
+    "mfi",
+    "cmf",
+    "ts_score",
+    "vr",
+    "atr_pct",
+    "obv_up",
+    "wyckoff_phase_ord",
+    "wyckoff_conf",
+    "vcp_grade_ord",
+    "vcp_score",
+    "phase_bonus",
+    "sm_score",
+    "foreign_zscore",
+    "foreign_hhi",
+    "hmm_acc_prob",
+    "hmm_dist_prob",
+    "persistence_5d",
+    "sec_score",
+    "rs_score",
+    "regime_mult",
+    "composite_score",
+    "gate_penalty",
+    "fund_penalty",
+    "big_cap_bonus",
+    "target_rr",
+    "tp_pct",
+    "sl_pct"
+  ],
+  "n_features": 28,
+  "metrics_oos": {
+    "roc_auc": 0.4904,
+    "pr_auc": 0.237,
+    "brier_score": 0.1758,
+    "optimal_threshold": 0.5,
+    "win_rate_at_optimal": 28.57,
+    "filtered_rate_pct": 93.33,
+    "mae_error_pct": 7.31,
+    "mfe_error_pct": 9.85
+  },
+  "feature_importances": {
+    "tp_pct": 0.024,
+    "cmf": 0.023,
+    "rsi": 0.0225,
+    "ts_score": 0.0182,
+    "mfi": 0.0139,
+    "sl_pct": 0.0106,
+    "sm_score": 0.0091,
+    "vcp_grade_ord": 0.0062,
+    "target_rr": 0.0053,
+    "composite_score": 0.0048,
+    "foreign_zscore": 0.0038,
+    "sec_score": 0.0019,
+    "vr": 0.0,
+    "atr_pct": 0.0,
+    "obv_up": 0.0,
+    "wyckoff_phase_ord": 0.0,
+    "wyckoff_conf": 0.0,
+    "vcp_score": 0.0,
+    "phase_bonus": 0.0,
+    "foreign_hhi": 0.0,
+    "hmm_acc_prob": 0.0,
+    "hmm_dist_prob": 0.0,
+    "persistence_5d": 0.0,
+    "rs_score": 0.0,
+    "regime_mult": 0.0,
+    "gate_penalty": 0.0,
+    "fund_penalty": 0.0,
+    "big_cap_bonus": 0.0
+  },
+  "feature_stats": {
+    "rsi": {
+      "mean": 49.188,
+      "std": 13.6305,
+      "min": 16.0,
+      "max": 87.0
+    },
+    "mfi": {
+      "mean": 53.6053,
+      "std": 19.1746,
+      "min": 6.8,
+      "max": 91.9
+    },
+    "cmf": {
+      "mean": 0.071,
+      "std": 0.2314,
+      "min": -0.7428,
+      "max": 0.5931
+    },
+    "ts_score": {
+      "mean": 56.7962,
+      "std": 17.0026,
+      "min": 11.0,
+      "max": 89.0
+    },
+    "vr": {
+      "mean": 1.0064,
+      "std": 0.1392,
+      "min": 0.83,
+      "max": 3.84
+    },
+    "atr_pct": {
+      "mean": 0.0271,
+      "std": 0.3905,
+      "min": 0.0,
+      "max": 6.0
+    },
+    "obv_up": {
+      "mean": 0.0048,
+      "std": 0.0691,
+      "min": 0.0,
+      "max": 1.0
+    },
+    "wyckoff_phase_ord": {
+      "mean": 2.2902,
+      "std": 0.6269,
+      "min": 2.0,
+      "max": 4.0
+    },
+    "wyckoff_conf": {
+      "mean": 50.0,
+      "std": 0.0,
+      "min": 50.0,
+      "max": 50.0
+    },
+    "vcp_grade_ord": {
+      "mean": 0.3573,
+      "std": 0.6492,
+      "min": 0.0,
+      "max": 3.0
+    },
+    "vcp_score": {
+      "mean": 0.0959,
+      "std": 1.9565,
+      "min": 0.0,
+      "max": 40.0
+    },
+    "phase_bonus": {
+      "mean": 0.0959,
+      "std": 1.4245,
+      "min": 0.0,
+      "max": 25.0
+    },
+    "sm_score": {
+      "mean": 61.259,
+      "std": 23.2551,
+      "min": 10.0,
+      "max": 100.0
+    },
+    "foreign_zscore": {
+      "mean": -0.0352,
+      "std": 1.253,
+      "min": -3.37,
+      "max": 4.35
+    },
+    "foreign_hhi": {
+      "mean": 0.15,
+      "std": 0.0,
+      "min": 0.15,
+      "max": 0.15
+    },
+    "hmm_acc_prob": {
+      "mean": 0.33,
+      "std": 0.0,
+      "min": 0.33,
+      "max": 0.33
+    },
+    "hmm_dist_prob": {
+      "mean": 0.33,
+      "std": 0.0,
+      "min": 0.33,
+      "max": 0.33
+    },
+    "persistence_5d": {
+      "mean": 0.0,
+      "std": 0.0,
+      "min": 0.0,
+      "max": 0.0
+    },
+    "sec_score": {
+      "mean": 60.3597,
+      "std": 14.2642,
+      "min": 30.0,
+      "max": 70.0
+    },
+    "rs_score": {
+      "mean": 50.0,
+      "std": 1.3851,
+      "min": 30.0,
+      "max": 70.0
+    },
+    "regime_mult": {
+      "mean": 0.9993,
+      "std": 0.0104,
+      "min": 0.85,
+      "max": 1.0
+    },
+    "composite_score": {
+      "mean": 44.7866,
+      "std": 8.4578,
+      "min": 20.0,
+      "max": 77.0
+    },
+    "gate_penalty": {
+      "mean": 0.0,
+      "std": 0.0,
+      "min": 0.0,
+      "max": 0.0
+    },
+    "fund_penalty": {
+      "mean": 0.0,
+      "std": 0.0,
+      "min": 0.0,
+      "max": 0.0
+    },
+    "big_cap_bonus": {
+      "mean": 0.0288,
+      "std": 0.5869,
+      "min": 0.0,
+      "max": 12.0
+    },
+    "target_rr": {
+      "mean": 2.4561,
+      "std": 0.2902,
+      "min": 0.16,
+      "max": 2.67
+    },
+    "tp_pct": {
+      "mean": 15.6133,
+      "std": 8.3624,
+      "min": 2.7,
+      "max": 75.43
+    },
+    "sl_pct": {
+      "mean": 7.0424,
+      "std": 7.7281,
+      "min": 1.08,
+      "max": 94.88
+    }
+  }
+}
