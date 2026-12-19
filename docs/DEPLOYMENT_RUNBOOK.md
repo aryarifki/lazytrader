@@ -80,7 +80,7 @@ systemctl restart cloudflared.service
 | tgl 2–12 05:00 | `0 5 2-12 * *` | `deploy/monthly-staging.sh --mode bae` | `run_monthly_staging.sh --mode bae` |
 | tiap 6 jam | `0 */6 * * *` | `python3 tools/ipo_hunter_sentinel.py` | `tools/terminal/ipo_hunter_sentinel.py` |
 
-Urutan pipeline (`deploy/ingest-full.sh`): `idx` → `cts` → `stockbit -mode active -scope priority` → `derive` → `scan` → `audit` → `labels` → `features` → `ops` (audit/heal/cache/backup). Satu baris ledger `public.ingestion_runs` (`source='pipeline'`, detail `elapsed_s` + urutan step).
+Urutan pipeline (`deploy/ingest-full.sh`): `idx` → `cts` → `stockbit -mode active -scope priority` (soft-fail: token kedaluwarsa/gagal tidak menghentikan step lain, dicatat `soft_fail=stockbit` di detail ledger) → `derive` → `scan` → `audit` → `labels` → `features` → `ops` (audit/heal/cache/backup). Satu baris ledger `public.ingestion_runs` (`source='pipeline'`, detail `elapsed_s` + urutan step).
 - Retrain watcher (`auto_retrain.py` Minggu 02:00) **tidak** diport: keputusan manual (training v2 butuh persetujuan pemilik model, registry `ml_model_registry` belum ada artefak v2 terpasang).
 
 ### 5.2 Rollback satu langkah — kembali ke cron SMtracker
@@ -97,6 +97,6 @@ Data SMtracker (repo `/root/SMtracker`, `.env`, `debug/`, DB `bandarmology`) **t
 ### 5.3 Urutan deaktivasi SMtracker (hanya setelah gerbang lulus)
 1. Pastikan 2 hari bursa cron produksi LazyTrader sukses: `psql "$DATABASE_URL" -c "select trade_date,status,detail from public.ingestion_runs where source='pipeline' order by started_at desc limit 4"` dan `reports/coverage/<tanggal>.json` coverage ≥ 99%, `elapsed_s` < 1800.
 2. Pastikan parity harian lulus: `reports/parity/daily_<YYYYMMDD>.json` `gate_coverage=true`, `gate_lot_parity=true`.
-3. Nonaktifkan cron SMtracker: `crontab -l | grep -v '/root/SMtracker' | crontab -` (atau pakai `crontab /root/crontab.tahap5.final` yang dibuat dari cron produksi saja).
-4. Arsipkan repo: `chmod -R a-w /root/SMtracker` (bila perlu tulis lagi: `chmod -R u+w /root/SMtracker`).
+3. Nonaktifkan cron SMtracker yang terdaftar (monthly ksei/bae/snapshots, fundamental, label, sentinel, watchdog) — **hanya 5 blok itu**, jangan `grep -v /root/SMtracker` global: cron Canary Exodus mingguan (`tools/canary_exodus_report.py`) dan traffic reporter tetap aktif karena guardrail canary (canary di SMtracker tidak boleh dimatikan). Backup dulu: `crontab -l > /root/crontab.pre-deaktivasi.$(date +%Y%m%d)`, lalu `crontab -e` hapus baris bernomor: `run_monthly_staging.sh --mode (ksei|bae|snapshots)`, `backfill_fundamentals.py`, `build_ml_labels.py`, `ipo_hunter_sentinel.py`, `pipeline_watchdog.py`, `auto_retrain.py`.
+4. Arsipkan repo: `chmod -R a-w /root/SMtracker` — TAPI canary Exodus masih menulis `debug/canary_exodus_*.log`; jaga `debug/` tetap writable untuk canary (`chmod u+w /root/SMtracker/debug`) atau arsipkan tanpa `debug/`. Rollback tulis penuh: `chmod -R u+w /root/SMtracker`.
 5. Rollback satu langkah = langkah 5.2 (`crontab /root/crontab.pre-tahap5.20261219`; `chmod -R u+w /root/SMtracker`).

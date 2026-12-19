@@ -67,6 +67,18 @@ step() {
   "$@"
   echo "--- [$label] ok    $(date -u +%FT%TZ)"
 }
+# Langkah pelengkap: gagal tidak menggagalkan pipeline (mis. token Stockbit
+# kedaluwarsa -> perlu tap verifikasi manual, sisa pipeline tetap jalan).
+step_soft() {
+  local label="$1"; shift
+  echo "--- [$label] start $(date -u +%FT%TZ)"
+  if "$@"; then
+    echo "--- [$label] ok    $(date -u +%FT%TZ)"
+  else
+    echo "--- [$label] WARN  $(date -u +%FT%TZ) (dilewati, pipeline lanjut)"
+    SOFT_FAILS="${SOFT_FAILS:-}${label},"
+  fi
+}
 
 main() {
   local started; started=$(date +%s)
@@ -87,7 +99,7 @@ main() {
   echo "=== full pipeline start $(date -u +%FT%TZ) args=${DATE_FLAG[*]:-latest} run_id=${run_id:-none} ==="
   step idx      "$ingest" -source idx -days 1 "${DATE_FLAG[@]}"
   step cts      "$ingest" -source cts -days 2 "${DATE_FLAG[@]}"
-  step stockbit "$stockbit" -mode active -scope priority -date "$trade_date" -out "$REPORT_DIR/stockbit_$trade_date.json"
+  step_soft stockbit "$stockbit" -mode active -scope priority -date "$trade_date" -out "$REPORT_DIR/stockbit_$trade_date.json"
   step derive   "$derive" -steps broker_flow,mmd,materialize,foreign_flow,konglo,ipo "${DATE_FLAG[@]}"
   step scan     "$scan"   -out "$REPORT_DIR/scan_report.json" "${DATE_FLAG[@]}"
   step audit    "$audit"  -out "$REPORT_DIR/audit.json"
@@ -95,7 +107,7 @@ main() {
   step features "$features" -mode signals -out "$REPORT_DIR/features.json"
   step ops      "$ops"    -steps audit,heal,cache,backup -out "$REPORT_DIR/ops_report.json" "${DATE_FLAG[@]}"
   local secs=$(( $(date +%s) - started ))
-  ledger_finish "$run_id" "ok" "$secs" "idx,cts,stockbit,derive,scan,audit,labels,features,ops"
+  ledger_finish "$run_id" "ok" "$secs" "idx,cts,stockbit,derive,scan,audit,labels,features,ops${SOFT_FAILS:+;soft_fail=${SOFT_FAILS}}"
   echo "=== full pipeline done $(date -u +%FT%TZ) elapsed=${secs}s ==="
 }
 
