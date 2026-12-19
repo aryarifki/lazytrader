@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/aryarifki/lazytrader/backend/internal/ingestion"
+	"github.com/aryarifki/lazytrader/backend/internal/ingestion/cts"
 	"github.com/aryarifki/lazytrader/backend/internal/ingestion/derive"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -25,6 +26,7 @@ type report struct {
 	ForeignFlow map[string]int        `json:"foreign_flow,omitempty"`
 	Konglo      map[string]int        `json:"konglo,omitempty"`
 	IPO         map[string]int        `json:"ipo,omitempty"`
+	CTSFields   *cts.DeriveReport     `json:"cts_fields,omitempty"`
 	Errors      map[string]string     `json:"errors,omitempty"`
 }
 
@@ -39,7 +41,7 @@ type flowReport struct {
 func main() {
 	log.SetFlags(log.LstdFlags)
 	dateFlag := flag.String("date", "", "trade date YYYY-MM-DD (default: latest date in public.prices)")
-	steps := flag.String("steps", "broker_flow,mmd,materialize,foreign_flow,konglo,ipo",
+	steps := flag.String("steps", "broker_flow,cts_fields,mmd,materialize,foreign_flow,konglo,ipo",
 		"comma-separated steps to run")
 	lookback := flag.Int("lookback", 75, "MMD lookback days")
 	ffLookback := flag.Int("ff-lookback", 200, "foreign flow lookback days")
@@ -110,6 +112,16 @@ func runStep(ctx context.Context, db *pgxpool.Pool, date time.Time, step string,
 		run.Finish(ctx, db, written, "ok", map[string]any{
 			"active_tickers": active, "covered": covered, "coverage_pct": pct,
 		})
+		return nil
+	case "cts_fields":
+		rep2, err := cts.BackfillDerived(ctx, db, "", date.Format("2006-01-02"), false)
+		if err != nil {
+			return err
+		}
+		rep.CTSFields = &rep2
+		log.Printf("[cts_fields] participant=%d values=%d fallback_price=%d stockbit_protected=%d unmapped_rows=%d pending_value=%d pending_part=%d",
+			rep2.ParticipantRows, rep2.ValuesRows, rep2.FallbackPriceRows, rep2.StockbitProtected,
+			rep2.UnmappedRows, rep2.PendingValueRows, rep2.PendingPartRows)
 		return nil
 	case "mmd":
 		rows, err := derive.BuildCandles(ctx, db, date, lookback)

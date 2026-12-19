@@ -23,24 +23,26 @@ type flowWithTicker struct {
 }
 
 type report struct {
-	Date             string  `json:"date"`
-	Scope            string  `json:"scope"`
-	Mode             string  `json:"mode"`
-	Role             string  `json:"role"`
-	RatePerMin       float64 `json:"rate_per_min"`
-	TickersTotal     int     `json:"tickers_total"`
-	TickersProcessed int     `json:"tickers_processed"`
-	TickersLabeled   int     `json:"tickers_labeled"`
-	LabelCoveragePct float64 `json:"label_coverage_pct"`
-	ActivityRows     int     `json:"activity_rows"`
-	Requests         int64   `json:"requests"`
-	SilentThrottles  int64   `json:"silent_throttles"`
-	Rotations        int64   `json:"rotations"`
-	QuotaUsed        int     `json:"quota_used"`
-	QuotaRemaining   int     `json:"quota_remaining"`
-	StopReason       string  `json:"stop_reason"`
-	DurationMS       int64   `json:"duration_ms"`
-	Note             string  `json:"note"`
+	Date              string  `json:"date"`
+	Scope             string  `json:"scope"`
+	Mode              string  `json:"mode"`
+	Role              string  `json:"role"`
+	RatePerMin        float64 `json:"rate_per_min"`
+	TickersTotal      int     `json:"tickers_total"`
+	TickersProcessed  int     `json:"tickers_processed"`
+	TickersLabeled    int     `json:"tickers_labeled"`
+	LabelCoveragePct  float64 `json:"label_coverage_pct"`
+	ActivityRows      int     `json:"activity_rows"`
+	ActiveUpserted    int     `json:"active_upserted,omitempty"`
+	ActiveCtsKeptLots int     `json:"active_cts_kept_lots,omitempty"`
+	Requests          int64   `json:"requests"`
+	SilentThrottles   int64   `json:"silent_throttles"`
+	Rotations         int64   `json:"rotations"`
+	QuotaUsed         int     `json:"quota_used"`
+	QuotaRemaining    int     `json:"quota_remaining"`
+	StopReason        string  `json:"stop_reason"`
+	DurationMS        int64   `json:"duration_ms"`
+	Note              string  `json:"note"`
 }
 
 func main() {
@@ -53,7 +55,7 @@ func main() {
 func run() error {
 	dateFlag := flag.String("date", time.Now().UTC().Format("2006-01-02"), "tanggal perdagangan YYYY-MM-DD")
 	scope := flag.String("scope", "priority", "priority|all")
-	mode := flag.String("mode", "dry-run", "dry-run|shadow")
+	mode := flag.String("mode", "dry-run", "dry-run|shadow|active")
 	role := flag.String("role", "daily", "daily|backfill (peran kuota)")
 	cfgPath := flag.String("config", "/root/lazytrader/config/priority_tickers.yaml", "path priority_tickers.yaml")
 	limit := flag.Int("limit", 0, "maksimal emiten (0 = semua)")
@@ -65,8 +67,11 @@ func run() error {
 	if *scope != "priority" && *scope != "all" {
 		return errors.New("-scope harus priority atau all")
 	}
-	if *mode != "dry-run" && *mode != "shadow" {
-		return errors.New("-mode harus dry-run atau shadow")
+	if *mode != "dry-run" && *mode != "shadow" && *mode != "active" {
+		return errors.New("-mode harus dry-run, shadow, atau active")
+	}
+	if *mode == "active" && *scope != "priority" {
+		return errors.New("-mode active hanya untuk -scope priority (enrichment emiten prioritas)")
 	}
 	if *role != "daily" && *role != "backfill" {
 		return errors.New("-role harus daily atau backfill")
@@ -90,7 +95,7 @@ func run() error {
 	}
 
 	var pool *pgxpool.Pool
-	if *scope == "all" || *mode == "shadow" {
+	if *scope == "all" || *mode == "shadow" || *mode == "active" {
 		dsn := strings.TrimSpace(os.Getenv("DATABASE_URL"))
 		if dsn == "" {
 			return errors.New("DATABASE_URL wajib untuk scope=all atau mode=shadow")
@@ -186,6 +191,14 @@ func run() error {
 			return err
 		}
 		r.Note += " Mode shadow: ditulis ke ingestion_shadow.* dengan source='stockbit'."
+	} else if *mode == "active" && pool != nil {
+		res, err := writeActive(ctx, pool, iso, activities)
+		if err != nil {
+			return err
+		}
+		r.ActiveUpserted = res.upserted
+		r.ActiveCtsKeptLots = res.ctsKept
+		r.Note += " Mode active: nilai rupiah/participant_type asli Stockbit ditulis ke public.broker_activity emiten prioritas; baris CTS mempertahankan lot gross dan provenance value_source='stockbit'."
 	} else {
 		r.Note += " Dry-run: tidak ada tulisan DB."
 	}
@@ -289,4 +302,56 @@ func writeShadow(ctx context.Context, pool *pgxpool.Pool, iso string,
 		}
 	}
 	return tx.Commit(ctx)
+}
+
+type activeResult struct {
+	upserted int
+	ctsKept  int
+}
+
+// writeActive applies Stockbit enrichment to public.broker_activity for the
+// priority tickers of one date. Existing CTS rows keep source='cts' and their
+// gross lots; their estimated values are replaced by real Stockbit values and
+// provenance flips honestly to value_source='stockbit'/participant_source='stockbit'.
+// Rows absent from the table are inserted with source='stockbit'.
+func writeActive(ctx context.Context, pool *pgxpool.Pool, iso string, activities []stockbit.Activity) (activeResult, error) {
+	var res activeResult
+	tx, err := pool.Begin(ctx)
+	if err != nil {
+		return res, err
+	}
+	defer tx.Rollback(ctx)
+	const sql = `
+		INSERT INTO public.broker_activity
+		  (date, ticker, broker_code, participant_type, buy_value, sell_value,
+		   net_value, buy_lot, sell_lot, frequency, buy_avg_price, sell_avg_price,
+		   fetched_at, source, source_fetched_at, value_source, participant_source)
+		VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,'stockbit',$13,'stockbit','stockbit')
+		ON CONFLICT (date, ticker, broker_code) DO UPDATE SET
+		  participant_type = EXCLUDED.participant_type,
+		  buy_value = EXCLUDED.buy_value,
+		  sell_value = EXCLUDED.sell_value,
+		  net_value = EXCLUDED.net_value,
+		  buy_lot = CASE WHEN public.broker_activity.source = 'cts' THEN public.broker_activity.buy_lot ELSE EXCLUDED.buy_lot END,
+		  sell_lot = CASE WHEN public.broker_activity.source = 'cts' THEN public.broker_activity.sell_lot ELSE EXCLUDED.sell_lot END,
+		  frequency = COALESCE(EXCLUDED.frequency, public.broker_activity.frequency),
+		  buy_avg_price = EXCLUDED.buy_avg_price,
+		  sell_avg_price = EXCLUDED.sell_avg_price,
+		  source_fetched_at = EXCLUDED.source_fetched_at,
+		  value_source = 'stockbit',
+		  participant_source = 'stockbit'
+		RETURNING source`
+	for _, a := range activities {
+		var src *string
+		if err := tx.QueryRow(ctx, sql, iso, strings.ToUpper(a.Ticker), a.BrokerCode,
+			a.ParticipantType, a.BuyValue, a.SellValue, a.NetValue, a.BuyLot, a.SellLot,
+			a.Frequency, a.BuyAvgPrice, a.SellAvgPrice, a.FetchedAt).Scan(&src); err != nil {
+			return res, err
+		}
+		res.upserted++
+		if src != nil && *src == "cts" {
+			res.ctsKept++
+		}
+	}
+	return res, tx.Commit(ctx)
 }

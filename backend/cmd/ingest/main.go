@@ -199,6 +199,14 @@ func runCTS(ctx context.Context, db *pgxpool.Pool, cfg ingestion.Config, selecte
 			log.Printf("[CTS] write error: %v", err)
 			continue
 		}
+		if cfg.Mode == ingestion.ModeActive {
+			if rep, derr := cts.BackfillDerived(ctx, db, day.Date.Format("2006-01-02"), day.Date.Format("2006-01-02"), false); derr != nil {
+				log.Printf("[CTS] derive fields error: %v", derr)
+			} else {
+				log.Printf("[CTS] derived fields participant=%d values=%d fallback_price=%d unmapped=%d",
+					rep.ParticipantRows, rep.ValuesRows, rep.FallbackPriceRows, rep.UnmappedRows)
+			}
+		}
 		// Catat durasi + coverage emiten aktif yang bertransaksi hari itu.
 		coverage := float64(0)
 		var traded, coveredTmp int
