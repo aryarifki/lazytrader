@@ -54,6 +54,7 @@ Kesimpulan GRIM 19 Des: IDX membatasi **volume per IP**, bukan sidik jari TLS (s
 | Checkpoint anggaran | `ownership_staging.backfill_state` family `idx_budget`, ticker `SHAREHOLDERS`, `period_key=<tanggal>` | `attempts` = emiten terproses hari itu; pergantian hari = anggaran baru |
 | Urutan antrean | **stale-first**: `COALESCE(updated_at, 'epoch') ASC, ticker ASC` | tidak ada emiten selalu tertinggal di ekor |
 | Ledger posisi terakhir | `public.ingestion_runs` `target_table='ownership_staging_idx_shareholder'`, `status='interrupted'` saat stop 429, detail `{job,date,processed,todo,budget,stop,next_ticker,elapsed_s}` | susulan otomatis hari berikutnya |
+| Jadwal cron | `30 5 2-12 * *` (stagger 30 menit dari SMtracker `0 5 2-12` selama dual-run; satu IP, jangan menghajar bersamaan) | bisa dibalik ke 05:00 setelah SMtracker mati |
 | Idempotensi | tetap: `shouldSkip` per emiten + upsert `idx_shareholder_reports` | nol baris ganda |
 
 **Bukti run nyata (malam 19→20 Des 2026, `-max-age-hours 0` agar seluruh 1.005 emiten eligible — kondisi terberat):**
