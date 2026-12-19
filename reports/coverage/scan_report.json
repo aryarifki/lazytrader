@@ -1,6 +1,6 @@
 {
   "date": "2026-12-18",
-  "duration_ms": 10515,
+  "duration_ms": 6969,
   "regime": "BEAR",
   "regime_multiplier": 0.85,
   "exodus_state": "NORMAL",
@@ -8,14 +8,14 @@
   "threshold_mode": "bear",
   "universe": 943,
   "calculated": 236,
-  "above_threshold": 4,
-  "suppressed": 1,
+  "above_threshold": 2,
+  "suppressed": 3,
   "blocked_macro": 0,
-  "approved_signals": 2,
+  "approved_signals": 0,
   "blocked_portfolio_risk": 2,
   "written": {
     "analytics_daily_signals": 236,
-    "signals": 2
+    "signals": 0
   },
   "top": [
     {
@@ -27,8 +27,8 @@
       "wp": "UNKNOWN",
       "vcp": "C",
       "ml_win_prob": 20.2,
-      "ml_label": "SHADOW_REJECTED",
-      "gate_notes": "Clear"
+      "ml_label": "SUPPRESSED",
+      "gate_notes": "Clear | SUPPRESSED: ACTIVE_OPEN (Posisi masih berjalan)"
     },
     {
       "ticker": "BBRI",
@@ -75,8 +75,8 @@
       "wp": "E",
       "vcp": "C",
       "ml_win_prob": 29.9,
-      "ml_label": "SHADOW_REJECTED",
-      "gate_notes": "Clear"
+      "ml_label": "SUPPRESSED",
+      "gate_notes": "Clear | SUPPRESSED: ACTIVE_OPEN (Posisi masih berjalan)"
     }
   ],
   "dry_run": false

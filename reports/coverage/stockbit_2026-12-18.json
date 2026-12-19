@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-18",
+  "scope": "priority",
+  "mode": "active",
+  "role": "daily",
+  "rate_per_min": 90,
+  "tickers_total": 81,
+  "tickers_processed": 81,
+  "tickers_labeled": 16,
+  "label_coverage_pct": 19.753086419753085,
+  "activity_rows": 641,
+  "active_upserted": 641,
+  "active_cts_kept_lots": 641,
+  "requests": 276,
+  "silent_throttles": 0,
+  "rotations": 261,
+  "quota_used": 577,
+  "quota_remaining": 773,
+  "stop_reason": "",
+  "duration_ms": 448907,
+  "note": "Label bandar untuk emiten prioritas; foreign_signal/conclusion_flow sengaja NULL (kolom mati, docs/SIGNAL_AUDIT.md). Mode active: nilai rupiah/participant_type asli Stockbit ditulis ke public.broker_activity emiten prioritas; baris CTS mempertahankan lot gross dan provenance value_source='stockbit'."
+}
