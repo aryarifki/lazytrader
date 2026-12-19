@@ -71,7 +71,7 @@ systemctl restart cloudflared.service
 | Jam WIB | Jadwal | Perintah | Padanan SMtracker |
 | :--- | :--- | :--- | :--- |
 | 20:15 Sen–Jum | `15 20 * * 1-5` | `deploy/ingest-full.sh` (flock `/var/tmp/lazytrader-full.lock`) | `run_daily.sh` (manual) |
-| 20:45 Sen–Jum | `45 20 * * 1-5` | `tools/parity/daily_report.py --date hari-ini` | — (gerbang parity) |
+| 20:45 Sen–Jum | `45 20 * * 1-5` | `bash -c 'cd /root/lazytrader && set -a && . ./.env && set +a && exec /root/SMtracker/venv/bin/python tools/parity/daily_report.py --date $(date +\%F)'` | — (gerbang parity; `.env` di-source karena cron tidak mewarisi env shell) |
 | 06:30 tiap hari | `30 6 * * *` | `deploy/run.sh watchdog` | `tools/pipeline_watchdog.py` |
 | 06:20 tiap hari | `20 6 * * *` | `deploy/run.sh labels` | `tools/build_ml_labels.py` |
 | Sab 23:00 | `0 23 * * 6` | `deploy/run.sh fundamentals -ratios -actions -details -only-missing` | `backfill_fundamentals.py` |
