@@ -1,6 +1,7 @@
 #!/bin/bash
-# LazyTrader stand-alone pipeline penuh (Tahap 4).
-# Satu perintah sesudah bursa tutup: IDX + CTS -> turunan -> scanner -> audit/cache/backup.
+# LazyTrader stand-alone pipeline penuh (Tahap 4 + Tahap 5).
+# Satu perintah sesudah bursa tutup: IDX + CTS -> enrichment Stockbit prioritas
+# -> turunan -> scanner -> label ML -> fitur PIT -> audit/cache/backup.
 # Aman diulang (idempoten), flock mencegah overlap, setiap langkah tercatat di
 # public.ingestion_runs. Target durasi < 30 menit.
 #
@@ -69,24 +70,32 @@ step() {
 
 main() {
   local started; started=$(date +%s)
-  local ingest derive scan ops
+  local ingest derive scan ops stockbit audit labels features
   ingest=$(build_if_stale ingest ingest)
   derive=$(build_if_stale derive derive)
   scan=$(build_if_stale scan scan)
   ops=$(build_if_stale ops ops)
+  stockbit=$(build_if_stale stockbit stockbit)
+  audit=$(build_if_stale audit audit)
+  labels=$(build_if_stale labels labels)
+  features=$(build_if_stale features features)
 
   local run_id trade_date
   trade_date=$(date +%Y-%m-%d)
   if [ ${#DATE_FLAG[@]} -gt 0 ]; then trade_date="${DATE_FLAG[1]}"; fi
   run_id=$(ledger_start "$trade_date")
   echo "=== full pipeline start $(date -u +%FT%TZ) args=${DATE_FLAG[*]:-latest} run_id=${run_id:-none} ==="
-  step idx     "$ingest" -source idx -days 1 "${DATE_FLAG[@]}"
-  step cts     "$ingest" -source cts -days 2 "${DATE_FLAG[@]}"
-  step derive  "$derive" -steps broker_flow,mmd,materialize,foreign_flow,konglo,ipo "${DATE_FLAG[@]}"
-  step scan    "$scan"   -out "$REPORT_DIR/scan_report.json" "${DATE_FLAG[@]}"
-  step ops     "$ops"    -steps audit,heal,cache,backup -out "$REPORT_DIR/ops_report.json" "${DATE_FLAG[@]}"
+  step idx      "$ingest" -source idx -days 1 "${DATE_FLAG[@]}"
+  step cts      "$ingest" -source cts -days 2 "${DATE_FLAG[@]}"
+  step stockbit "$stockbit" -mode active -scope priority -date "$trade_date" -out "$REPORT_DIR/stockbit_$trade_date.json"
+  step derive   "$derive" -steps broker_flow,mmd,materialize,foreign_flow,konglo,ipo "${DATE_FLAG[@]}"
+  step scan     "$scan"   -out "$REPORT_DIR/scan_report.json" "${DATE_FLAG[@]}"
+  step audit    "$audit"  -out "$REPORT_DIR/audit.json"
+  step labels   "$labels" -out "$REPORT_DIR/labels.json"
+  step features "$features" -mode signals -out "$REPORT_DIR/features.json"
+  step ops      "$ops"    -steps audit,heal,cache,backup -out "$REPORT_DIR/ops_report.json" "${DATE_FLAG[@]}"
   local secs=$(( $(date +%s) - started ))
-  ledger_finish "$run_id" "ok" "$secs" "idx,cts,derive,scan,ops"
+  ledger_finish "$run_id" "ok" "$secs" "idx,cts,stockbit,derive,scan,audit,labels,features,ops"
   echo "=== full pipeline done $(date -u +%FT%TZ) elapsed=${secs}s ==="
 }
 
