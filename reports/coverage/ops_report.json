@@ -1,6 +1,6 @@
 {
   "date": "2026-12-18",
-  "duration_ms": 29897,
+  "duration_ms": 40550,
   "audit": {
     "date": "2026-12-18",
     "freshness": {
@@ -56,17 +56,17 @@
   },
   "cache": {
     "ok": true,
-    "scanned": 2,
-    "deleted": 2,
+    "scanned": 0,
+    "deleted": 0,
     "protected": 0,
     "dry_run": false
   },
   "backup": {
-    "path": "/root/lazytrader/backups/lazytrader_20261219_001331.sql.gz",
-    "bytes": 165259405,
-    "duration_s": 28.819616999,
+    "path": "/root/lazytrader/backups/lazytrader_20261219_122846.sql.gz",
+    "bytes": 166635188,
+    "duration_s": 39.399462829,
     "pruned": [
-      "lazytrader_20261218_232243.sql.gz"
+      "lazytrader_20261218_232748.sql.gz"
     ]
   }
 }

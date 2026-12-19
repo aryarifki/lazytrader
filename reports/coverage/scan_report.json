@@ -1,6 +1,6 @@
 {
   "date": "2026-12-18",
-  "duration_ms": 6585,
+  "duration_ms": 10515,
   "regime": "BEAR",
   "regime_multiplier": 0.85,
   "exodus_state": "NORMAL",
@@ -8,14 +8,14 @@
   "threshold_mode": "bear",
   "universe": 943,
   "calculated": 236,
-  "above_threshold": 2,
-  "suppressed": 2,
+  "above_threshold": 4,
+  "suppressed": 1,
   "blocked_macro": 0,
-  "approved_signals": 0,
+  "approved_signals": 2,
   "blocked_portfolio_risk": 2,
   "written": {
     "analytics_daily_signals": 236,
-    "signals": 0
+    "signals": 2
   },
   "top": [
     {
@@ -27,12 +27,12 @@
       "wp": "UNKNOWN",
       "vcp": "C",
       "ml_win_prob": 20.2,
-      "ml_label": "SUPPRESSED",
-      "gate_notes": "Clear | SUPPRESSED: ACTIVE_OPEN (Posisi masih berjalan)"
+      "ml_label": "SHADOW_REJECTED",
+      "gate_notes": "Clear"
     },
     {
       "ticker": "BBRI",
-      "score": 82,
+      "score": 75,
       "ts": 81,
       "sm": 90,
       "sec": 29,
@@ -67,14 +67,14 @@
       "gate_notes": "Clear | SUPPRESSED: ACTIVE_OPEN (Posisi masih berjalan)"
     },
     {
-      "ticker": "DKFT",
-      "score": 68,
-      "ts": 64,
-      "sm": 100,
-      "sec": 27,
-      "wp": "UNKNOWN",
-      "vcp": "NONE",
-      "ml_win_prob": 8.9,
+      "ticker": "VICI",
+      "score": 70,
+      "ts": 74,
+      "sm": 65,
+      "sec": 21,
+      "wp": "E",
+      "vcp": "C",
+      "ml_win_prob": 29.9,
       "ml_label": "SHADOW_REJECTED",
       "gate_notes": "Clear"
     }
