@@ -95,6 +95,7 @@ Rollback parsial per rutinitas (tanpa menyentuh lainnya): `crontab -e` → hapus
 Data SMtracker (repo `/root/SMtracker`, `.env`, `debug/`, DB `bandarmology`) **tidak dihapus** saat deaktivasi; hanya diarsipkan read-only.
 
 ### 5.3 Urutan deaktivasi SMtracker (hanya setelah gerbang lulus)
+0. Cek gerbang per tanggal bursa (lulus = `PASS`, exit 0): `./deploy/verify-gates.sh 2026-12-21 2026-12-22` — memeriksa pipeline ok, `elapsed_s` < 1800, coverage ≥ 99%, parity `gate_coverage`/`gate_lot_parity` true.
 1. Pastikan 2 hari bursa cron produksi LazyTrader sukses: `psql "$DATABASE_URL" -c "select trade_date,status,detail from public.ingestion_runs where source='pipeline' order by started_at desc limit 4"` dan `reports/coverage/<tanggal>.json` coverage ≥ 99%, `elapsed_s` < 1800.
 2. Pastikan parity harian lulus: `reports/parity/daily_<YYYYMMDD>.json` `gate_coverage=true`, `gate_lot_parity=true`.
 3. Nonaktifkan cron SMtracker yang terdaftar (monthly ksei/bae/snapshots, fundamental, label, sentinel, watchdog) — **hanya 5 blok itu**, jangan `grep -v /root/SMtracker` global: cron Canary Exodus mingguan (`tools/canary_exodus_report.py`) dan traffic reporter tetap aktif karena guardrail canary (canary di SMtracker tidak boleh dimatikan). Backup dulu: `crontab -l > /root/crontab.pre-deaktivasi.$(date +%Y%m%d)`, lalu `crontab -e` hapus baris bernomor: `run_monthly_staging.sh --mode (ksei|bae|snapshots)`, `backfill_fundamentals.py`, `build_ml_labels.py`, `ipo_hunter_sentinel.py`, `pipeline_watchdog.py`, `auto_retrain.py`.
