@@ -37,7 +37,35 @@ Port Go: `backend/internal/ingestion/monthly` + `backend/cmd/monthly`; runner: `
 | `ownership_staging.majorholder_movements` | 3.315 | turunan BAE, terisi |
 | `ownership_staging.holder_aliases` | 278 | statis, tidak berubah |
 
-**Catatan jujur — BAE mode gagal di sumber, bukan di port:** run `--mode bae` 2026-12-19 berhenti setelah 225/1005 emiten karena IDX membalas **429 / Cloudflare "Just a moment"** pada `primary/ListedCompany/GetAnnouncement`. Skrip Python SMtracker (`fetch_idx_announcements`) diuji pada waktu yang sama mengembalikan **0 hasil** untuk CNMA/COAL/BBCA → blokir di sisi IDX, bukan regresi port. Ledger mencatat `status='fail'`, `elapsed_s=1795`; run berikutnya otomatis menyusul karena `-auto` dan `backfill_state` per emiten.
+**Catatan jujur — BAE mode gagal di sumber, bukan di port:** run `--mode bae` 2026-12-19 berhenti setelah 225/1005 emiten karena IDX membalas **429 / Cloudflare "Just a moment"** pada `primary/ListedCompany/GetAnnouncement`. Skrip Python SMtracker (`fetch_idx_announcements`) diuji pada waktu yang sama mengembalikan **0 hasil** untuk CNMA/COAL/BBCA → blokir di sisi IDX, bukan regresi port. Ledger mencatat `status='fail'`, `elapsed_s=1795`. **Diselesaikan oleh ADENDUM 3** (lihat §2.1).
+
+### 2.1 ADENDUM 3 — Pacing BAE berbasis anggaran harian
+
+Kesimpulan GRIM 19 Des: IDX membatasi **volume per IP**, bukan sidik jari TLS (skrip Python dengan curl_cffi impersonasi Chrome + warm-up + rotasi profil juga 0 hasil). Rotasi sesi tidak mengganti IP. Solusi: pacing jujur + anggaran harian + checkpoint resume — **tanpa rotasi IP/proxy/fingerprint spoofing**.
+
+**Parameter final (kode: `internal/ingestion/monthly/bae_budget.go`, `idx.Client.SetRate`):**
+
+| Parameter | Nilai | Catatan |
+| :--- | :--- | :--- |
+| Cap emiten `_shareholder` per run/hari | **180** (`-budget`, default) | dalam rentang wajib 150–200 |
+| Rate request IDX (mode BAE) | **12/menit** (gap 5 s, `idx.Client.SetRate`) | diturunkan dari 20/menit; `-rate-limit` BAE dibatasi ≤ 20 |
+| Backoff 429 internal `idx.Client` | tetap (10 s, 20 s, 30 s, 40 s, 5 percobaan) | tidak diubah |
+| Threshold berhenti aman | **3 emiten beruntun** gagal 429/Cloudflare-challenge | bukan menghajar sumber |
+| Checkpoint anggaran | `ownership_staging.backfill_state` family `idx_budget`, ticker `SHAREHOLDERS`, `period_key=<tanggal>` | `attempts` = emiten terproses hari itu; pergantian hari = anggaran baru |
+| Urutan antrean | **stale-first**: `COALESCE(updated_at, 'epoch') ASC, ticker ASC` | tidak ada emiten selalu tertinggal di ekor |
+| Ledger posisi terakhir | `public.ingestion_runs` `target_table='ownership_staging_idx_shareholder'`, `status='interrupted'` saat stop 429, detail `{job,date,processed,todo,budget,stop,next_ticker,elapsed_s}` | susulan otomatis hari berikutnya |
+| Idempotensi | tetap: `shouldSkip` per emiten + upsert `idx_shareholder_reports` | nol baris ganda |
+
+**Bukti run nyata (malam 19→20 Des 2026, `-max-age-hours 0` agar seluruh 1.005 emiten eligible — kondisi terberat):**
+
+- **Run A** `-budget 6`: 6 emiten `TLKM CPRI CPRO CRAB CRSN CSAP`, elapsed **3 m 15 s**, **0 × 429**, ledger id 75 `status='ok'` `processed=6 next_ticker=CSIS`.
+- **Run B** (beberapa menit kemudian, `-budget 24`, anggaran hari yang sama): `spent_today=6 → remaining=18`, melanjutkan tepat dari `next_ticker=CSIS`, memproses 18 emiten `CSIS CSMI CSRA CTBN CTRA CTTH CUAN DAAZ DADA DART DATA DAYA DCII DEFI DEPO DEWA DEWI DFAM`, elapsed **10 m 32 s**, **0 × 429**, ledger id 76 `processed=18 todo=1005 next_ticker=DGIK`.
+- **Uji cap harian tercapai** (invokasi ketiga, `-budget 24`): `spent_today=24 remaining=0` → `skip idx_shareholder: anggaran harian 24 tercapai (spent=24); sisanya diambil run berikutnya` (1 s).
+- Verifikasi resume: himpunan ticker run A dan run B **disjoint** (6 + 18 = 24 baris `updated_at` terurut kontigu, cek `string_agg` di DB), **nol terlewat** di antara kedua run: run A memproses `todo[0:6]`, run B `todo[6:24]`, `next_ticker` run A = ticker pertama run B.
+
+**Proyeksi penyelesaian (angka final):** 1.005 emiten ÷ 180/hari = **5,58 → 6 hari** (ceil), di dalam jendela tanggal 2–12 (11 hari) dengan margin 5 hari. Laju terukur: 6 emiten/195 s = 32,5 s/emiten dan 18 emiten/632 s = 35,1 s/emiten → 180 emiten ≈ **1,6–1,8 jam per run** (cron 05:00 selesai jauh sebelum pipeline 20:15; tidak bentrok dengan labels 06:20/watchdog 06:30 karena BAE memakai flock own lock). Ritme operasional cron: tiap hari di jendela 2–12 ambil 180 emiten paling lama diperbarui → satu siklus penuh ~6 hari, sehingga setiap emiten di-refresh ≥1× per siklus dan tidak ada yang macet di ekor antrean.
+
+**Gerbang adendum (angka):** run mencapai cap tanpa 429 beruntun (0 × 429 pada Run A+B) ✅; checkpoint resume nol dobel/nol terlewat ✅ (bukti di atas); proyeksi 6 hari ≤ 11 hari jendela ✅; `go build`/`go vet`/`go test ./...` lulus ✅; regresi API lama: `reports/parity/api_compare_tahap5b_to_adendum3.json` `regression=false`, 5 endpoint legacy byte-identik ✅.
 
 ---
 
@@ -117,7 +145,7 @@ Cron terpasang (103 baris, backup `/root/crontab.pre-tahap5.20261219`): pipeline
 ## 7. Yang Masih Harus Dikerjakan (jujur)
 
 1. **Dua hari bursa** Senin 21 & Selasa 22 Des: biarkan cron `15 20 * * 1-5` jalan sendiri, lalu periksa `ingestion_runs` + `reports/coverage/<tgl>.json` + `reports/parity/daily_<tgl>.json`. **Jangan matikan SMtracker sebelum ini lulus.**
-2. **BAE 429 IDX** — blokir di sumber; pantau apakah IDX membuka lagi. Bila berlanjut, turunkan laju `idx.Client` (saat ini throttle 350 ms) atau tambah backoff 429 lebih panjang.
+2. **BAE 429 IDX** — **SELESAI oleh ADENDUM 3** (§2.1): pacing 12/menit + cap 180 emiten/hari + checkpoint resume + berhenti aman saat 3× 429 beruntun. Dibuktikan dengan run nyata 6 + 18 emiten tanpa 429, resume dari `next_ticker`. Tetap dipantau: bila IDX menutup total (semua run berhenti aman berturut-turut tiap hari), itu blokir di sumber dan harus dilaporkan, bukan ditambah laju.
 3. **`-details` fundamentals penuh** (962 emiten) belum selesai sekali jalan (dihentikan manual pada percobaan sebelumnya); cron mingguan `-only-missing` akan melengkapi bertahap. Saat ini `company_shareholders` 8.910 baris/962 ticker, `company_board` 7.173 baris/959 ticker.
 4. **`parse_bae_pdf_bytes` Python** masih mengembalikan `None` untuk PDF BBCA 20261209 (parser Go berhasil) — bukan blocker LazyTrader, tapi berarti rollback ke Python BAE tidak akan mem-parse PDF format baru.
 5. **Push** 13 commit Tahap 5 ke `origin` hanya setelah gerbang 2 hari lulus.
