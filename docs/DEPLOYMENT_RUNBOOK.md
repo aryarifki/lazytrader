@@ -61,3 +61,42 @@ cp -a /etc/cloudflared/config.yml.bak.20261126-phase6 /etc/cloudflared/config.ym
 cloudflared tunnel --config /etc/cloudflared/config.yml ingress validate
 systemctl restart cloudflared.service
 ```
+
+---
+## 5. Tahap 5 — Production Pipeline & Rollback Satu Langkah (2026-12-19)
+
+**Status:** cron produksi LazyTrader aktif; SMtracker masih aktif sebagai pembanding sampai gerbang 2 hari bursa lulus (Senin 21 & Selasa 22 Des 2026).
+
+### 5.1 Jadwal cron aktif (zona Asia/Jakarta / WIB — `/etc/localtime` = Asia/Jakarta)
+| Jam WIB | Jadwal | Perintah | Padanan SMtracker |
+| :--- | :--- | :--- | :--- |
+| 20:15 Sen–Jum | `15 20 * * 1-5` | `deploy/ingest-full.sh` (flock `/var/tmp/lazytrader-full.lock`) | `run_daily.sh` (manual) |
+| 20:45 Sen–Jum | `45 20 * * 1-5` | `tools/parity/daily_report.py --date hari-ini` | — (gerbang parity) |
+| 06:15 tiap hari | `15 6 * * *` | `deploy/run.sh watchdog` | `tools/pipeline_watchdog.py` |
+| 06:00 tiap hari | `0 6 * * *` | `deploy/run.sh labels` | `tools/build_ml_labels.py` |
+| Sab 23:00 | `0 23 * * 6` | `deploy/run.sh fundamentals -ratios -actions -details -only-missing` | `backfill_fundamentals.py` |
+| tgl 2–10 02:00 | `0 2 2-10 * *` | `deploy/monthly-staging.sh --mode snapshots` | `run_monthly_staging.sh --mode snapshots` |
+| tgl 2–10 04:00 | `0 4 2-10 * *` | `deploy/monthly-staging.sh --mode ksei` | `run_monthly_staging.sh --mode ksei` |
+| tgl 2–12 05:00 | `0 5 2-12 * *` | `deploy/monthly-staging.sh --mode bae` | `run_monthly_staging.sh --mode bae` |
+| tiap 6 jam | `0 */6 * * *` | `python3 tools/ipo_hunter_sentinel.py` | `tools/terminal/ipo_hunter_sentinel.py` |
+
+Urutan pipeline (`deploy/ingest-full.sh`): `idx` → `cts` → `stockbit -mode active -scope priority` → `derive` → `scan` → `audit` → `labels` → `features` → `ops` (audit/heal/cache/backup). Satu baris ledger `public.ingestion_runs` (`source='pipeline'`, detail `elapsed_s` + urutan step).
+- Retrain watcher (`auto_retrain.py` Minggu 02:00) **tidak** diport: keputusan manual (training v2 butuh persetujuan pemilik model, registry `ml_model_registry` belum ada artefak v2 terpasang).
+
+### 5.2 Rollback satu langkah — kembali ke cron SMtracker
+```bash
+crontab /root/crontab.pre-tahap5.20261219
+```
+Mengembalikan seluruh cron rutinitas SMtracker (monthly, fundamental, label, sentinel, watchdog) dan mencabut cron produksi LazyTrader. Lalu hentikan pipeline baru:
+```bash
+crontab -l | grep -n "lazytrader" # harus kosong setelah restore
+```
+Rollback parsial per rutinitas (tanpa menyentuh lainnya): `crontab -e` → hapus baris `lazytrader` bernomor terkait. Backup cron sebelum cutover: `/root/crontab.pre-tahap5.20261219` (juga `/root/crontab.pre-dualrun.20261218`).
+Data SMtracker (repo `/root/SMtracker`, `.env`, `debug/`, DB `bandarmology`) **tidak dihapus** saat deaktivasi; hanya diarsipkan read-only.
+
+### 5.3 Urutan deaktivasi SMtracker (hanya setelah gerbang lulus)
+1. Pastikan 2 hari bursa cron produksi LazyTrader sukses: `psql "$DATABASE_URL" -c "select trade_date,status,detail from public.ingestion_runs where source='pipeline' order by started_at desc limit 4"` dan `reports/coverage/<tanggal>.json` coverage ≥ 99%, `elapsed_s` < 1800.
+2. Pastikan parity harian lulus: `reports/parity/daily_<YYYYMMDD>.json` `gate_coverage=true`, `gate_lot_parity=true`.
+3. Nonaktifkan cron SMtracker: `crontab -l | grep -v '/root/SMtracker' | crontab -` (atau pakai `crontab /root/crontab.tahap5.final` yang dibuat dari cron produksi saja).
+4. Arsipkan repo: `chmod -R a-w /root/SMtracker` (bila perlu tulis lagi: `chmod -R u+w /root/SMtracker`).
+5. Rollback satu langkah = langkah 5.2 (`crontab /root/crontab.pre-tahap5.20261219`; `chmod -R u+w /root/SMtracker`).
