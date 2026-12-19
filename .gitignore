@@ -27,3 +27,6 @@ graphify-out/
 .opencode/
 AGENTS.md
 backups/
+
+# Runtime state (dibuat sendiri oleh tools/ipo_hunter_sentinel.py)
+tools/ipo_hunter_state.json
