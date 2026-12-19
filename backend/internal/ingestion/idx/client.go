@@ -210,6 +210,62 @@ func (c *Client) FetchJSON(ctx context.Context, endpoint string, params url.Valu
 	return nil, lastErr
 }
 
+// Download fetches a raw file (e.g. EREP PDF) using the warmed session cookies.
+func (c *Client) Download(ctx context.Context, rawURL string) ([]byte, error) {
+	headers := map[string]string{
+		"Accept":          "application/pdf,*/*",
+		"Accept-Language": "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7",
+		"Referer":         "https://www.idx.co.id/id/market-data",
+		"User-Agent":      userAgent,
+	}
+	var lastErr error
+	for attempt := 0; attempt < 4; attempt++ {
+		c.throttle()
+		req, err := http.NewRequestWithContext(ctx, http.MethodGet, rawURL, nil)
+		if err != nil {
+			return nil, err
+		}
+		for k, v := range headers {
+			req.Header.Set(k, v)
+		}
+		resp, err := c.http.Do(req)
+		if err != nil {
+			lastErr = err
+			time.Sleep(2 * time.Second)
+			continue
+		}
+		body, readErr := io.ReadAll(io.LimitReader(resp.Body, 64<<20))
+		resp.Body.Close()
+		if readErr != nil {
+			lastErr = readErr
+			continue
+		}
+		if resp.StatusCode == http.StatusOK {
+			if strings.Contains(string(body[:minInt(len(body), 2048)]), "Just a moment") {
+				lastErr = errors.New("cloudflare challenge on download")
+				_ = c.rotate(ctx)
+				continue
+			}
+			return body, nil
+		}
+		if resp.StatusCode == http.StatusForbidden || resp.StatusCode == http.StatusUnauthorized {
+			lastErr = fmt.Errorf("HTTP %d download", resp.StatusCode)
+			_ = c.rotate(ctx)
+			continue
+		}
+		lastErr = fmt.Errorf("HTTP %d download", resp.StatusCode)
+		time.Sleep(time.Duration(2*(attempt+1)) * time.Second)
+	}
+	return nil, lastErr
+}
+
+func minInt(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
+}
+
 // dataRows extracts the "data" array.
 func dataRows(obj map[string]any) []map[string]any {
 	raw, ok := obj["data"].([]any)

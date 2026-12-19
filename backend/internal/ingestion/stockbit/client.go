@@ -92,6 +92,9 @@ func NewClient(token string, q *Quota, limiter *Limiter) (*Client, error) {
 	if token == "" {
 		token = strings.TrimSpace(envOr("BROKER_API_TOKEN", ""))
 	}
+	if len(token) > 7 && strings.EqualFold(token[:7], "bearer ") {
+		token = strings.TrimSpace(token[7:])
+	}
 	if token == "" {
 		return nil, errors.New("BROKER_API_TOKEN belum dikonfigurasi")
 	}
@@ -259,6 +262,100 @@ func (c *Client) Get(ctx context.Context, path string) (map[string]any, error) {
 			case <-time.After(wait):
 			}
 			lastErr = fmt.Errorf("HTTP 429 pada %s", path)
+		default:
+			return nil, fmt.Errorf("HTTP %d pada %s", resp.StatusCode, path)
+		}
+	}
+	return nil, fmt.Errorf("gagal setelah %d percobaan: %w", c.retries, lastErr)
+}
+
+// DoJSON performs a quota-guarded, rate-limited JSON request with an explicit
+// Authorization header and optional small request body. It is used by the
+// monthly ownership port for the chart special-token flow without changing
+// the default Get semantics.
+func (c *Client) DoJSON(ctx context.Context, method, path, authHeader string, body []byte, extra map[string]string) (map[string]any, error) {
+	var lastErr error
+	for attempt := 0; attempt < c.retries; attempt++ {
+		if err := c.limiter.Acquire(ctx); err != nil {
+			return nil, err
+		}
+		ok, reason := c.quota.CanConsume(ctx, "daily", 1)
+		if !ok {
+			return nil, &QuotaStopped{Reason: reason, Remaining: c.quota.Remaining(ctx)}
+		}
+		c.quota.Record(ctx, 1)
+		c.mu.Lock()
+		c.stats.Requests++
+		c.mu.Unlock()
+
+		sess, _ := c.session()
+		if sess == nil {
+			return nil, errors.New("tidak bisa membuat sesi HTTP")
+		}
+		var rdr io.Reader
+		if len(body) > 0 {
+			rdr = strings.NewReader(string(body))
+		}
+		req, err := http.NewRequestWithContext(ctx, method, baseURL+path, rdr)
+		if err != nil {
+			return nil, err
+		}
+		for k, v := range apiHeaders {
+			req.Header.Set(k, v)
+		}
+		if len(body) > 0 {
+			req.Header.Set("Content-Type", "application/json")
+		}
+		for k, v := range extra {
+			req.Header.Set(k, v)
+		}
+		if authHeader != "" {
+			req.Header.Set("Authorization", authHeader)
+		}
+		resp, err := sess.Do(req)
+		if err != nil {
+			lastErr = err
+			c.rotate("transport_error")
+			continue
+		}
+		respBody, readErr := io.ReadAll(io.LimitReader(resp.Body, 32<<20))
+		resp.Body.Close()
+		if readErr != nil {
+			lastErr = readErr
+			continue
+		}
+		switch resp.StatusCode {
+		case http.StatusOK:
+			var out map[string]any
+			dec := json.NewDecoder(strings.NewReader(string(respBody)))
+			dec.UseNumber()
+			if err := dec.Decode(&out); err != nil {
+				prefix := string(respBody)
+				if len(prefix) > 120 {
+					prefix = prefix[:120]
+				}
+				return nil, fmt.Errorf("decode %s: %w (body=%q)", path, err, prefix)
+			}
+			return out, nil
+		case http.StatusTooManyRequests:
+			c.mu.Lock()
+			c.stats.Retries++
+			c.mu.Unlock()
+			c.rotate("http_429")
+			wait := 10 * time.Second
+			if ra := resp.Header.Get("Retry-After"); ra != "" {
+				if n, err := strconv.Atoi(ra); err == nil && n > 0 {
+					wait = time.Duration(n) * time.Second
+				}
+			}
+			select {
+			case <-ctx.Done():
+				return nil, ctx.Err()
+			case <-time.After(wait):
+			}
+			lastErr = fmt.Errorf("HTTP 429 pada %s", path)
+		case http.StatusUnauthorized, http.StatusForbidden:
+			return nil, fmt.Errorf("HTTP %d pada %s", resp.StatusCode, path)
 		default:
 			return nil, fmt.Errorf("HTTP %d pada %s", resp.StatusCode, path)
 		}
