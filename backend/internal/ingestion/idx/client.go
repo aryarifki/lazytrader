@@ -54,6 +54,17 @@ type Client struct {
 	jar      http.CookieJar
 	profile  int
 	lastCall time.Time
+	minGap   time.Duration // jeda minimum antar-request; default 350 ms
+}
+
+// SetRate menurunkan laju request menjadi <= perMin per menit (pacing jujur
+// ADENDUM 3, tanpa rotasi IP). Nilai <= 0 mengembalikan default 350 ms.
+func (c *Client) SetRate(perMin float64) {
+	if perMin <= 0 {
+		c.minGap = 350 * time.Millisecond
+		return
+	}
+	c.minGap = time.Duration(60.0 / perMin * float64(time.Second))
 }
 
 // NewClient warms a fresh session. It tries every fingerprint until the homepage returns 200.
@@ -78,6 +89,17 @@ func NewClient(ctx context.Context) (*Client, error) {
 	return nil, fmt.Errorf("idx warm-up failed: %w", lastErr)
 }
 
+// NewClientWithRate membangun session hangat lalu menurunkan laju request ke
+// perMin per menit (pacing anggaran ADENDUM 3, tanpa proxy/rotasi IP).
+func NewClientWithRate(ctx context.Context, perMin float64) (*Client, error) {
+	c, err := NewClient(ctx)
+	if err != nil {
+		return nil, err
+	}
+	c.SetRate(perMin)
+	return c, nil
+}
+
 func newSession(hello utls.ClientHelloID) (*Client, error) {
 	jar, err := cookiejar.New(nil)
 	if err != nil {
@@ -99,8 +121,9 @@ func newSession(hello utls.ClientHelloID) (*Client, error) {
 	}
 	tr := &http2.Transport{DialTLSContext: dial}
 	return &Client{
-		http: &http.Client{Jar: jar, Timeout: 40 * time.Second, Transport: tr},
-		jar:  jar,
+		http:   &http.Client{Jar: jar, Timeout: 40 * time.Second, Transport: tr},
+		jar:    jar,
+		minGap: 350 * time.Millisecond,
 	}, nil
 }
 
@@ -142,9 +165,8 @@ func (c *Client) rotate(ctx context.Context) error {
 }
 
 func (c *Client) throttle() {
-	const minGap = 350 * time.Millisecond
 	if !c.lastCall.IsZero() {
-		if wait := minGap - time.Since(c.lastCall); wait > 0 {
+		if wait := c.minGap - time.Since(c.lastCall); wait > 0 {
 			time.Sleep(wait)
 		}
 	}

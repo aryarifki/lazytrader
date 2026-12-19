@@ -74,9 +74,6 @@ func RunMode(ctx context.Context, db *pgxpool.Pool, opts Options) error {
 	case "bae":
 		o := opts
 		o.Families = splitFamilies(opts.familiesRaw)
-		if o.RateLimit == 0 {
-			o.RateLimit = 20
-		}
 		return RunBAE(ctx, db, o)
 	case "snapshots":
 		if len(opts.Tickers) == 0 {

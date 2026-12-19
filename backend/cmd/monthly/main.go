@@ -22,7 +22,8 @@ func main() {
 	endFlag := flag.String("end", "", "akhir periode YYYY-MM-DD")
 	universe := flag.String("universe", "ct", "ct|all|prices|failed")
 	valueYear := flag.Int("value-year", 12, "chart lookback 6/12/24/36")
-	rateLimit := flag.Float64("rate-limit", 60, "request per menit (maks 90)")
+	rateLimit := flag.Float64("rate-limit", 60, "request per menit (maks 90; mode BAE dibatasi <=20 dan default diturunkan ADENDUM 3)")
+	budgetFlag := flag.Int("budget", 180, "cap emiten BAE idx_shareholder diproses per hari (ADENDUM 3, 0 = default 180)")
 	maxAge := flag.Float64("max-age-hours", -1, "-1 = skip state ok; 0 = selalu; N = refetch > N jam")
 	force := flag.Bool("force", false, "abaikan backfill_state")
 	dryRun := flag.Bool("dry-run", false, "parse/lapor tanpa menulis")
@@ -41,16 +42,17 @@ func main() {
 	defer db.Close()
 
 	opts := monthly.Options{
-		Mode:        strings.ToLower(strings.TrimSpace(*mode)),
-		Universe:    *universe,
-		ValueYear:   *valueYear,
-		Force:       *force,
-		MaxAgeHours: *maxAge,
-		RateLimit:   *rateLimit,
-		Limit:       *limit,
-		DryRun:      *dryRun,
-		Heal:        *heal,
-		Auto:        *auto,
+		Mode:               strings.ToLower(strings.TrimSpace(*mode)),
+		Universe:           *universe,
+		ValueYear:          *valueYear,
+		Force:              *force,
+		MaxAgeHours:        *maxAge,
+		RateLimit:          *rateLimit,
+		BudgetShareholders: *budgetFlag,
+		Limit:              *limit,
+		DryRun:             *dryRun,
+		Heal:               *heal,
+		Auto:               *auto,
 	}
 	if *tickersFlag != "" {
 		opts.Tickers = strings.Split(*tickersFlag, ",")

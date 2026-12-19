@@ -21,13 +21,16 @@ type Options struct {
 	ValueYear   int
 	Force       bool
 	MaxAgeHours float64
-	RateLimit   float64
-	Limit       int
-	DryRun      bool
-	Heal        bool
-	Auto        bool
-	Tickers     []string
-	familiesRaw string
+	// RateLimit untuk BAE dibatasi <= 20/menit dan diturunkan secara default
+	// (ADENDUM 3); BudgetShareholders adalah cap emiten idx_shareholder per hari.
+	RateLimit          float64
+	BudgetShareholders int
+	Limit              int
+	DryRun             bool
+	Heal               bool
+	Auto               bool
+	Tickers            []string
+	familiesRaw        string
 }
 
 // ResolvePeriods resolves the --periods spec against public.prices, matching
@@ -365,11 +368,24 @@ func noDataErr(err error) bool {
 }
 
 // RunBAE runs the official IDX BAE family (idx_shareholder, idx_profile).
+// ADENDUM 3: pacing jujur — rate request diturunkan dari 20/menit, cap emiten
+// per hari, checkpoint resume, dan berhenti aman saat 429 beruntun. Tidak ada
+// rotasi IP/proxy.
 func RunBAE(ctx context.Context, db *pgxpool.Pool, opts Options) error {
+	rate := opts.RateLimit
+	if rate <= 0 || rate > 20 {
+		rate = defaultBaeRate
+	}
+	budget := opts.BudgetShareholders
+	if budget <= 0 {
+		budget = defaultBaeBudget
+	}
 	cli, err := idx.NewClient(ctx)
 	if err != nil {
 		return err
 	}
+	cli.SetRate(rate)
+	log.Printf("[BAE] pacing rate=%.1f/min (gap=%.0fs) budget_shareholders=%d/hari", rate, 60/rate, budget)
 	want := func(name string) bool {
 		if len(opts.Families) == 0 {
 			return true
@@ -409,32 +425,42 @@ func RunBAE(ctx context.Context, db *pgxpool.Pool, opts Options) error {
 		if err != nil {
 			return err
 		}
-		log.Printf("idx_shareholder universe=%d", len(tickers))
-		for i, ticker := range tickers {
-			runIdxShareholder(ctx, db, cli, ticker, opts)
-			if (i+1)%25 == 0 || i+1 == len(tickers) {
-				log.Printf("idx_shareholder progress %d/%d", i+1, len(tickers))
-			}
+		if err := runBaeShareholders(ctx, db, cli, tickers, opts); err != nil {
+			return err
 		}
 	}
 	return nil
 }
 
-func runIdxShareholder(ctx context.Context, db *pgxpool.Pool, cli *idx.Client, ticker string, opts Options) {
+// runIdxShareholder memproses satu emiten. Mengembalikan true bila kegagalan
+// disebabkan pembatasan volume di sumber (429 / Cloudflare challenge) — sinyal
+// bagi loop anggaran untuk berhenti aman (ADENDUM 3).
+func runIdxShareholder(ctx context.Context, db *pgxpool.Pool, cli *idx.Client, ticker string, opts Options) bool {
 	const key = "announcements"
 	if shouldSkip(ctx, db, "idx_shareholder", ticker, key, opts.Force, opts.MaxAgeHours) {
-		return
+		return false
+	}
+	throttled := func(err error) bool {
+		if err == nil {
+			return false
+		}
+		if isThrottleErr(err) {
+			setBackfillState(ctx, db, "idx_shareholder", ticker, key, "failed", err.Error())
+			log.Printf("  THROTTLED idx_shareholder %s: %v", ticker, err)
+			return true
+		}
+		setBackfillState(ctx, db, "idx_shareholder", ticker, key, "failed", err.Error())
+		log.Printf("  FAILED idx_shareholder %s: %v", ticker, err)
+		return false
 	}
 	anns, err := fetchIdxAnnouncements(ctx, cli, ticker, "Registrasi Pemegang Efek", 15)
 	if err != nil {
-		setBackfillState(ctx, db, "idx_shareholder", ticker, key, "failed", err.Error())
-		log.Printf("  FAILED idx_shareholder %s: %v", ticker, err)
-		return
+		return throttled(err)
 	}
 	if len(anns) == 0 {
 		setBackfillState(ctx, db, "idx_shareholder", ticker, key, "no_data",
 			fmt.Sprintf("Tidak ada pengumuman registrasi pemegang efek untuk %s", ticker))
-		return
+		return false
 	}
 	rowsWritten := 0
 	for _, ann := range anns {
@@ -443,6 +469,9 @@ func runIdxShareholder(ctx context.Context, db *pgxpool.Pool, cli *idx.Client, t
 		}
 		pdf, err := cli.Download(ctx, ann.AttachmentURL)
 		if err != nil || len(pdf) == 0 {
+			if err != nil && isThrottleErr(err) {
+				log.Printf("  THROTTLED idx_shareholder %s (download): %v", ticker, err)
+			}
 			continue
 		}
 		parsed := parseBaePDFBytes(pdf, ticker)
@@ -478,7 +507,7 @@ func runIdxShareholder(ctx context.Context, db *pgxpool.Pool, cli *idx.Client, t
 	}
 	if opts.DryRun {
 		log.Printf("  dry-run idx_shareholder %s rows=%d", ticker, rowsWritten)
-		return
+		return false
 	}
 	if rowsWritten > 0 {
 		setBackfillState(ctx, db, "idx_shareholder", ticker, key, "ok", "")
@@ -486,6 +515,7 @@ func runIdxShareholder(ctx context.Context, db *pgxpool.Pool, cli *idx.Client, t
 		setBackfillState(ctx, db, "idx_shareholder", ticker, key, "no_data",
 			fmt.Sprintf("Gagal mem-parse PDF registrasi pemegang efek %s", ticker))
 	}
+	return false
 }
 
 // SnapshotHeldCount returns distinct tickers with holders in last month's window.
@@ -512,6 +542,24 @@ func printCoverageReport(ctx context.Context, db *pgxpool.Pool) error {
 			continue
 		}
 		fmt.Printf("%-28s %12d\n", t, n)
+	}
+	// ADENDUM 3: progres anggaran BAE idx_shareholder hari ini.
+	day := time.Now().In(jakarta).Format("2006-01-02")
+	var todo, spent, okN, noData, failedN int
+	_ = db.QueryRow(ctx, `SELECT COUNT(*) FROM ct_baseline.ticker_meta`).Scan(&todo)
+	_ = db.QueryRow(ctx, `SELECT COALESCE(attempts,0) FROM ownership_staging.backfill_state
+		WHERE family=$1 AND ticker=$2 AND period_key=$3`, baeBudgetFamily, baeBudgetTicker, day).Scan(&spent)
+	_ = db.QueryRow(ctx, `SELECT COUNT(*) FROM ownership_staging.backfill_state
+		WHERE family='idx_shareholder' AND period_key='announcements' AND status='ok'`).Scan(&okN)
+	_ = db.QueryRow(ctx, `SELECT COUNT(*) FROM ownership_staging.backfill_state
+		WHERE family='idx_shareholder' AND period_key='announcements' AND status='no_data'`).Scan(&noData)
+	_ = db.QueryRow(ctx, `SELECT COUNT(*) FROM ownership_staging.backfill_state
+		WHERE family='idx_shareholder' AND period_key='announcements' AND status='failed'`).Scan(&failedN)
+	fmt.Printf("\nidx_shareholder (ADENDUM 3) date=%s\n", day)
+	fmt.Printf("  universe=%d  ok=%d  no_data=%d  failed=%d\n", todo, okN, noData, failedN)
+	fmt.Printf("  budget_hari_ini=%d  spent=%d  sisa_budget=%d\n", defaultBaeBudget, spent, defaultBaeBudget-spent)
+	if todo > 0 {
+		fmt.Printf("  proyeksi_selesai=%d hari (ceil universe/budget) dalam jendela tgl 2-12 (11 hari)\n", (todo+defaultBaeBudget-1)/defaultBaeBudget)
 	}
 	return nil
 }
