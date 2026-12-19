@@ -1,0 +1,20 @@
+{
+  "signals_rows": 604,
+  "universe_rows": 0,
+  "signals_meta": {
+    "min_date": "2026-09-19",
+    "rows": 604,
+    "signals": 604,
+    "tickers": 220
+  },
+  "null_rates": {
+    "null_atr_pct": 0,
+    "null_ihsg_ret_5d": 0,
+    "null_net_ratio_top3": 0.4653,
+    "null_retail_pct": 0.3307,
+    "null_rsi14": 0,
+    "total": 55645
+  },
+  "duration_ms": 18060,
+  "dry_run": false
+}
