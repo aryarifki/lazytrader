@@ -65,7 +65,15 @@ def db():
 
 def emit(name: str, payload: dict) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    path = OUT / f"{name}.json"
+    # dataset v2 results are stored beside them under ml_pit so the frozen v1
+    # baseline in reports/ml_validation/ is never overwritten by a new run
+    if isinstance(payload, dict) and payload.get("_dataset_tag") == "v2":
+        out_dir = ROOT / "reports" / "ml_pit"
+        name = name + "_v2"
+    else:
+        out_dir = OUT
+    out_dir.mkdir(parents=True, exist_ok=True)
+    path = out_dir / f"{name}.json"
     path.write_text(json.dumps(payload, indent=2, default=str))
     print(json.dumps(payload, indent=2, default=str))
     print(f"\n-> {path}")
@@ -406,7 +414,7 @@ def cmd_leakage(_args) -> int:
 
 
 # ---------------------------------------------------------------- walkforward
-def _load_dataset() -> pd.DataFrame:
+def _load_dataset_v1() -> pd.DataFrame:
     conn = db()
     cols = ", ".join(f"f.{c}" for c in FEATURES)
     df = pd.read_sql(f"""
@@ -422,6 +430,53 @@ def _load_dataset() -> pd.DataFrame:
     """, conn)
     conn.close()
     return df
+
+
+# dataset_v2 stores the availability flags under explicit names; the model contract
+# keeps the original *_is_missing names. Mapping is one-directional and documented.
+V2_FLAG_MAP = {
+    "broker_flow_is_missing": "broker_flow_unavailable",
+    "ownership_is_missing": "ownership_unavailable",
+    "mmd_is_missing": "mmd_unavailable",
+}
+
+
+def _load_dataset_v2() -> pd.DataFrame:
+    """Point-in-time dataset: features only from rows available at decision time.
+
+    Labels are taken as-is from public.ml_labels; they are not recomputed here.
+    Every row's features were built with available_at <= decision_time, so a
+    feature is NULL exactly when its source was not yet knowable.
+    """
+    conn = db()
+    cols = ", ".join(
+        f"d.{V2_FLAG_MAP.get(c, c)} AS {c}" if c in V2_FLAG_MAP else f"d.{c}"
+        for c in FEATURES
+    )
+    df = pd.read_sql(f"""
+        SELECT l.signal_id, l.ticker, l.signal_date, l.t1_date, l.days_to_t1,
+               l.label_barrier, l.touch_type, l.uniqueness, l.entry_price,
+               l.upper_barrier, l.lower_barrier, l.target_mfe, l.target_mae,
+               d.actions_applied,
+               {cols}
+        FROM public.ml_labels l
+        JOIN ml_pit.dataset_v2 d
+          ON d.ticker = l.ticker AND d.as_of_date = l.signal_date
+        WHERE l.touch_type <> 'IN_FLIGHT'
+        ORDER BY l.signal_date, l.ticker
+    """, conn)
+    conn.close()
+    # booleans arrive as Python bool already; keep numeric features numeric
+    for c in FEATURES:
+        if c in V2_FLAG_MAP:
+            df[c] = df[c].astype(bool)
+    return df
+
+
+def _load_dataset(source: str = "v1") -> pd.DataFrame:
+    if source == "v2":
+        return _load_dataset_v2()
+    return _load_dataset_v1()
 
 
 def _load_purged_cv():
@@ -441,7 +496,7 @@ def cmd_walkforward(args) -> int:
                                  roc_auc_score)
     from sklearn.pipeline import Pipeline
 
-    df = _load_dataset()
+    df = _load_dataset(getattr(args, "dataset", "v1"))
     # binary target: +1 vs -1, timeouts dropped (same contract as train_v2_models.py)
     df = df[df["label_barrier"].isin([1, -1])].reset_index(drop=True)
     y = (df["label_barrier"] == 1).astype(int).to_numpy()
@@ -525,7 +580,10 @@ def cmd_walkforward(args) -> int:
         "514 usable labels spread over 35 unique signal dates. A 10-day embargo on top of "
         "purging leaves zero folds, so the discipline cannot be exercised at this sample size."
     )
-    emit("walkforward", {"summary": summary, "folds": folds})
+    payload = {"summary": summary, "folds": folds}
+    if getattr(args, "dataset", "v1") == "v2":
+        payload["_dataset_tag"] = "v2"
+    emit("walkforward", payload)
     return 0
 
 
@@ -533,28 +591,46 @@ def cmd_walkforward(args) -> int:
 def cmd_backtest(args) -> int:
     """Enter T+1 open, exit at barrier touch or horizon end. Costed vs costless."""
     conn = db()
-    labels = pd.read_sql("""
-        SELECT l.signal_id, l.ticker, l.signal_date, l.t1_date, l.label_barrier,
-               l.touch_type, l.entry_price, l.upper_barrier, l.lower_barrier, l.days_to_t1
-        FROM public.ml_labels l
-        WHERE l.touch_type <> 'IN_FLIGHT'
-        ORDER BY l.signal_date, l.ticker
-    """, conn)
+    use_v2 = getattr(args, "dataset", "v1") == "v2"
+    if use_v2:
+        labels = pd.read_sql("""
+            SELECT l.signal_id, l.ticker, l.signal_date, l.t1_date, l.label_barrier,
+                   l.touch_type, l.entry_adj AS entry_price, l.upper_barrier, l.lower_barrier,
+                   l.days_to_t1
+            FROM ml_pit.labels_v2 l
+            WHERE l.touch_type <> 'IN_FLIGHT'
+            ORDER BY l.signal_date, l.ticker
+        """, conn)
+    else:
+        labels = pd.read_sql("""
+            SELECT l.signal_id, l.ticker, l.signal_date, l.t1_date, l.label_barrier,
+                   l.touch_type, l.entry_price, l.upper_barrier, l.lower_barrier, l.days_to_t1
+            FROM public.ml_labels l
+            WHERE l.touch_type <> 'IN_FLIGHT'
+            ORDER BY l.signal_date, l.ticker
+        """, conn)
     cur = conn.cursor()
 
-    price_cache: dict[str, pd.DataFrame] = {}
+    # one bulk pull instead of ~500 per-ticker round trips
+    tickers = sorted(set(labels["ticker"]))
+    if use_v2:
+        cur.execute("""
+            SELECT ticker, date, open_adj, high_adj, low_adj, close_adj
+            FROM ml_pit.prices_adjusted WHERE ticker = ANY(%s) ORDER BY ticker, date
+        """, (tickers,))
+    else:
+        cur.execute("""
+            SELECT ticker, date, open, high, low, close
+            FROM public.prices WHERE ticker = ANY(%s) ORDER BY ticker, date
+        """, (tickers,))
+    all_px = pd.DataFrame(cur.fetchall(),
+                          columns=["ticker", "date", "open", "high", "low", "close"])
+    for c in ["open", "high", "low", "close"]:
+        all_px[c] = pd.to_numeric(all_px[c], errors="coerce").fillna(0.0)
+    all_px["date"] = pd.to_datetime(all_px["date"]).dt.date
+    price_cache = {tk: g.reset_index(drop=True) for tk, g in all_px.groupby("ticker")}
 
     def prices(ticker: str) -> pd.DataFrame:
-        if ticker not in price_cache:
-            cur.execute("""
-                SELECT date, open, high, low, close FROM public.prices
-                WHERE ticker = %s ORDER BY date
-            """, (ticker,))
-            df = pd.DataFrame(cur.fetchall(), columns=["date", "open", "high", "low", "close"])
-            for c in ["open", "high", "low", "close"]:
-                df[c] = pd.to_numeric(df[c], errors="coerce").fillna(0.0)
-            df["date"] = pd.to_datetime(df["date"]).dt.date
-            price_cache[ticker] = df
         return price_cache[ticker]
 
     trades, not_filled = [], []
@@ -657,6 +733,8 @@ def cmd_backtest(args) -> int:
         "by_exit_reason": t.groupby("exit_reason")["net_return"].agg(["count", "mean"]).round(6).to_dict()
         if len(t) else {},
     }
+    if getattr(args, "dataset", "v1") == "v2":
+        out["_dataset_tag"] = "v2"
     emit("backtest", out)
     return 0
 
@@ -795,7 +873,7 @@ def cmd_register(args) -> int:
     from sklearn.pipeline import Pipeline
 
     PurgedTimeSeriesSplit = _load_purged_cv()
-    df = _load_dataset()
+    df = _load_dataset(getattr(args, "dataset", "v1"))
     df = df[df["label_barrier"].isin([1, -1])].reset_index(drop=True)
     y = (df["label_barrier"] == 1).astype(int).to_numpy()
 
@@ -905,6 +983,8 @@ def cmd_register(args) -> int:
         "note": ("gate FAIL leaves the previously active model untouched and reports the failure; "
                  "nothing was promoted"),
     }
+    if getattr(args, "dataset", "v1") == "v2":
+        out["_dataset_tag"] = "v2"
     emit("register", out)
     return 0
 
@@ -1009,16 +1089,21 @@ def main() -> int:
     sub.add_parser("pit-audit").set_defaults(func=cmd_pit_audit)
     sub.add_parser("leakage").set_defaults(func=cmd_leakage)
     p = sub.add_parser("walkforward")
+    p.add_argument("--dataset", choices=["v1", "v2"], default="v1",
+                   help="v1 = legacy feature store, v2 = point-in-time dataset (ml_pit.dataset_v2)")
     p.add_argument("--folds", type=int, default=5)
     p.add_argument("--embargo", type=int, default=0,
                    help="extra calendar-day gap before test start; 10 = one full label horizon")
     p.set_defaults(func=cmd_walkforward)
     p = sub.add_parser("backtest")
+    p.add_argument("--dataset", choices=["v1", "v2"], default="v1",
+                   help="v1 = legacy labels only, v2 = labels on the point-in-time panel")
     p.add_argument("--capital", type=float, default=10_000_000.0)
     p.set_defaults(func=cmd_backtest)
     sub.add_parser("survivorship").set_defaults(func=cmd_survivorship)
     p = sub.add_parser("register", help="train + gate + record; promotes only if the gate passes")
     p.add_argument("--version", default="lazytrader-hgb-20261220")
+    p.add_argument("--dataset", choices=["v1", "v2"], default="v2")
     p.add_argument("--folds", type=int, default=5)
     p.set_defaults(func=cmd_register)
     p = sub.add_parser("forward-log", help="log predictions before outcomes exist")
