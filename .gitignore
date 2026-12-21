@@ -33,3 +33,4 @@ tools/ipo_hunter_state.json
 
 # Model artifacts from tools/ml_validation (fit locally; a FAILED model must not be shipped)
 models/ml_ops/
+.venv/
