@@ -853,6 +853,10 @@ def cmd_dataset_v2(args) -> int:
     px_by = {t: g.reset_index(drop=True) for t, g in px.groupby("ticker", sort=False)}
     del px
 
+    # broker features only look back 20 trading dates (see compute_f2/f3), so
+    # loading 420 days of broker_activity for every ticker just burns RSS.
+    src_warm = min(dates) - timedelta(days=45)
+
     # ---- broker_activity with exact WIB availability timestamp
     cur.execute(f"""
         SELECT ticker, date, broker_code, buy_value, sell_value,
@@ -860,7 +864,7 @@ def cmd_dataset_v2(args) -> int:
         FROM public.broker_activity
         WHERE date >= %s AND date <= %s AND ticker = ANY(%s)
         ORDER BY ticker, date
-    """, (warm, args.end, tickers))
+    """, (src_warm, args.end, tickers))
     ba = pd.DataFrame(cur.fetchall(),
                       columns=["ticker", "date", "broker_code", "buy_value", "sell_value", "avail_ts"])
     ba["buy_value"] = pd.to_numeric(ba["buy_value"], errors="coerce").fillna(0.0)
@@ -876,7 +880,7 @@ def cmd_dataset_v2(args) -> int:
         FROM public.broker_flow
         WHERE date >= %s AND date <= %s AND ticker = ANY(%s)
         ORDER BY ticker, date
-    """, (warm, args.end, tickers))
+    """, (src_warm, args.end, tickers))
     bf = pd.DataFrame(cur.fetchall(),
                       columns=["ticker", "date", "foreign_net_broker", "total_value", "avail_ts"])
     bf["foreign_net_broker"] = pd.to_numeric(bf["foreign_net_broker"], errors="coerce")
