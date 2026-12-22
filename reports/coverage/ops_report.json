@@ -1,42 +1,28 @@
 {
-  "date": "2026-12-18",
-  "duration_ms": 20037,
+  "date": "2026-12-21",
+  "duration_ms": 22623,
   "audit": {
-    "date": "2026-12-18",
+    "date": "2026-12-21",
     "freshness": {
       "max_dates": {
-        "broker_activity": "2026-12-18",
-        "broker_flow": "2026-12-18",
-        "idx_broker_summary": "2026-12-18",
-        "idx_index_summary": "2026-12-18",
-        "prices": "2026-12-18"
+        "broker_activity": "2026-12-21",
+        "broker_flow": "2026-12-21",
+        "idx_broker_summary": "2026-12-21",
+        "idx_index_summary": "2026-12-21",
+        "prices": "2026-12-21"
       },
       "is_synced": true,
       "lag_days": 0
     },
     "coverage": {
-      "target_date": "2026-12-18",
-      "active_idx_tickers": 834,
-      "zero_volume_tickers": 112,
-      "saved_flow_tickers": 832,
+      "target_date": "2026-12-21",
+      "active_idx_tickers": 833,
+      "zero_volume_tickers": 113,
+      "saved_flow_tickers": 833,
       "placeholder_flow_tickers": 0,
-      "saved_activity_tickers": 857,
-      "missing_count": 2,
-      "coverage_pct": 99.76019184652279,
-      "top_missing": [
-        {
-          "ticker": "TRUE",
-          "close": 26,
-          "volume": 32231400,
-          "approx_value": 838016400
-        },
-        {
-          "ticker": "PUDP",
-          "close": 226,
-          "volume": 100,
-          "approx_value": 22600
-        }
-      ]
+      "saved_activity_tickers": 859,
+      "missing_count": 0,
+      "coverage_pct": 100
     },
     "integrity": {
       "window_days": 14,
@@ -44,10 +30,10 @@
       "zero_price_anomaly_count": 0
     },
     "composite": {
-      "total_trading_dates": 10,
-      "composite_covered_dates": 10,
+      "total_trading_dates": 11,
+      "composite_covered_dates": 11,
       "is_composite_complete": true,
-      "total_index_records": 460
+      "total_index_records": 506
     }
   },
   "self_heal": {
@@ -62,11 +48,11 @@
     "dry_run": false
   },
   "backup": {
-    "path": "/root/lazytrader/backups/lazytrader_20261219_225530.sql.gz",
-    "bytes": 166703923,
-    "duration_s": 19.056318816,
+    "path": "/root/lazytrader/backups/lazytrader_20261221_202525.sql.gz",
+    "bytes": 201660673,
+    "duration_s": 21.487221243,
     "pruned": [
-      "lazytrader_20261218_232932.sql.gz"
+      "lazytrader_20261219_000614.sql.gz"
     ]
   }
 }

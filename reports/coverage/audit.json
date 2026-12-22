@@ -1,10 +1,10 @@
 {
-  "open_signals": 6,
+  "open_signals": 7,
   "wins": 0,
   "losses": 0,
   "expired": 0,
-  "outcomes": 63,
+  "outcomes": 56,
   "telegram": "sent",
-  "duration_ms": 1488,
+  "duration_ms": 2355,
   "dry_run": false
 }
