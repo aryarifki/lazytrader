@@ -31,8 +31,37 @@ UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like 
 
 def fetch(url: str) -> bytes:
     req = urllib.request.Request(url, headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=60) as resp:
-        return resp.read()
+    try:
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            body = resp.read()
+    except Exception as exc:  # 403 Imunify360 dsb.
+        print(f"[parity] HTTP biasa gagal untuk {url}: {exc}; fallback camoucat", file=sys.stderr)
+        return _fetch_camoucat(url)
+    head = body[:2048].lower()
+    if any(m in head for m in (b"one moment", b"just a moment", b"mohon tunggu", b"verifikasi permintaan")) or body.lstrip().startswith(b"<!DOCTYPE"):
+        print(f"[parity] HTTP biasa dapat halaman tantangan untuk {url}; fallback camoucat", file=sys.stderr)
+        return _fetch_camoucat(url)
+    return body
+
+
+def _fetch_camoucat(url: str) -> bytes:
+    import subprocess
+    import tempfile
+    from pathlib import Path
+    py = os.environ.get("CTS_CAMOUCAT_PYTHON", "/root/.hermes/tools/camoucat-venv/bin/python")
+    script = os.environ.get("CTS_CAMOUCAT_SCRIPT", str(Path(__file__).resolve().parents[2] / "tools" / "cts_camoucat_fetch.py"))
+    fd, path = tempfile.mkstemp(prefix="cts-parity-")
+    os.close(fd)
+    try:
+        subprocess.run([py, script, "url", url, path], check=True, timeout=180,
+                       env={**os.environ, "CAMOUCAT_TELEMETRY": "0"})
+        with open(path, "rb") as f:
+            return f.read()
+    finally:
+        try:
+            os.unlink(path)
+        except OSError:
+            pass
 
 
 def parse_date(raw: str) -> date:

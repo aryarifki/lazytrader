@@ -4,7 +4,9 @@ package main
 import (
 	"context"
 	"flag"
+	"fmt"
 	"log"
+	"os"
 	"strings"
 	"time"
 
@@ -48,18 +50,26 @@ func main() {
 	defer db.Close()
 
 	started := time.Now()
+	var runErr error
 	switch strings.ToLower(*source) {
 	case "idx":
-		runIDX(ctx, db, cfg, selectedDate, *days)
+		runErr = runIDX(ctx, db, cfg, selectedDate, *days)
 	case "cts":
-		runCTS(ctx, db, cfg, selectedDate, *days)
+		runErr = runCTS(ctx, db, cfg, selectedDate, *days)
 	case "all":
-		runIDX(ctx, db, cfg, selectedDate, *days)
-		runCTS(ctx, db, cfg, selectedDate, *days)
+		if err := runIDX(ctx, db, cfg, selectedDate, *days); err != nil {
+			runErr = err
+		} else {
+			runErr = runCTS(ctx, db, cfg, selectedDate, *days)
+		}
 	default:
 		log.Fatalf("unknown -source %q", *source)
 	}
 	log.Printf("[DONE] mode=%s total_duration=%s", cfg.Mode, time.Since(started).Round(time.Millisecond))
+	if runErr != nil {
+		log.Printf("[ERROR] %v", runErr)
+		os.Exit(1)
+	}
 }
 
 func targetDates(selected time.Time, days int) []time.Time {
@@ -80,17 +90,21 @@ func targetDates(selected time.Time, days int) []time.Time {
 	return out
 }
 
-func runIDX(ctx context.Context, db *pgxpool.Pool, cfg ingestion.Config, selected time.Time, days int) {
+func runIDX(ctx context.Context, db *pgxpool.Pool, cfg ingestion.Config, selected time.Time, days int) error {
 	client, err := idx.NewClient(ctx)
 	if err != nil {
 		log.Printf("[IDX] ERROR warm-up: %v", err)
-		return
+		return err
 	}
+	var firstErr error
 	for _, date := range targetDates(selected, days) {
 		fetchStart := time.Now()
 		daily, err := client.FetchDate(ctx, date)
 		if err != nil {
 			log.Printf("[IDX] %s fetch error: %v", date.Format("2006-01-02"), err)
+			if firstErr == nil {
+				firstErr = err
+			}
 			continue
 		}
 		if len(daily.Prices) == 0 {
@@ -107,6 +121,9 @@ func runIDX(ctx context.Context, db *pgxpool.Pool, cfg ingestion.Config, selecte
 		run, err := ingestion.StartRun(ctx, db, "idx", "prices", &date, cfg.Mode)
 		if err != nil {
 			log.Printf("[IDX] ledger error: %v", err)
+			if firstErr == nil {
+				firstErr = err
+			}
 			continue
 		}
 		fetchedAt := time.Now().UTC()
@@ -117,6 +134,9 @@ func runIDX(ctx context.Context, db *pgxpool.Pool, cfg ingestion.Config, selecte
 		if err != nil {
 			run.Finish(ctx, db, 0, "failed", map[string]any{"error": err.Error()})
 			log.Printf("[IDX] prices write error: %v", err)
+			if firstErr == nil {
+				firstErr = err
+			}
 			continue
 		}
 		if n, err := ingestion.WriteIdxBrokerSummary(ctx, db, brokerTarget, date, daily.Brokers, fetchedAt); err != nil {
@@ -134,19 +154,23 @@ func runIDX(ctx context.Context, db *pgxpool.Pool, cfg ingestion.Config, selecte
 		})
 		log.Printf("[IDX] %s wrote %d rows", date.Format("2006-01-02"), rows)
 	}
+	return firstErr
 }
 
-func runCTS(ctx context.Context, db *pgxpool.Pool, cfg ingestion.Config, selected time.Time, days int) {
+func runCTS(ctx context.Context, db *pgxpool.Pool, cfg ingestion.Config, selected time.Time, days int) error {
 	client := cts.NewClient(cfg.CTSBaseURL)
 	manifest, err := client.FetchManifest(ctx)
 	if err != nil {
 		log.Printf("[CTS] manifest error: %v", err)
-		return
+		recordCTSFailure(ctx, db, cfg, selected, "manifest", err)
+		return fmt.Errorf("CTS manifest: %w", err)
 	}
 	files := manifest.DailyFiles()
 	if len(files) == 0 {
-		log.Printf("[CTS] manifest has no daily files")
-		return
+		err := fmt.Errorf("manifest has no daily files")
+		log.Printf("[CTS] %v", err)
+		recordCTSFailure(ctx, db, cfg, selected, "manifest", err)
+		return err
 	}
 	// Newest first, optionally filtered to a trade date.
 	candidates := make([]cts.File, 0, len(files))
@@ -164,20 +188,29 @@ func runCTS(ctx context.Context, db *pgxpool.Pool, cfg ingestion.Config, selecte
 		}
 	}
 	if len(candidates) == 0 {
-		log.Printf("[CTS] no matching daily file for requested date/days")
-		return
+		err := fmt.Errorf("no matching daily file for requested date/days")
+		log.Printf("[CTS] %v", err)
+		recordCTSFailure(ctx, db, cfg, selected, "manifest", err)
+		return err
 	}
 
+	var firstErr error
 	for _, f := range candidates {
 		fetchStart := time.Now()
 		data, err := client.FetchCSV(ctx, f.Name)
 		if err != nil {
 			log.Printf("[CTS] %s download error: %v", f.Name, err)
+			if firstErr == nil {
+				firstErr = err
+			}
 			continue
 		}
 		day, err := cts.ParseFile(f.Name, data)
 		if err != nil {
 			log.Printf("[CTS] %s parse error: %v", f.Name, err)
+			if firstErr == nil {
+				firstErr = err
+			}
 			continue
 		}
 		rows := day.BuildRows()
@@ -191,12 +224,18 @@ func runCTS(ctx context.Context, db *pgxpool.Pool, cfg ingestion.Config, selecte
 		run, err := ingestion.StartRun(ctx, db, "cts", "broker_activity", &tradeDate, cfg.Mode)
 		if err != nil {
 			log.Printf("[CTS] ledger error: %v", err)
+			if firstErr == nil {
+				firstErr = err
+			}
 			continue
 		}
 		written, err := cts.WriteDay(ctx, db, ingestion.Target(cfg.Mode, "broker_activity"), day, time.Now().UTC())
 		if err != nil {
 			run.Finish(ctx, db, 0, "failed", map[string]any{"error": err.Error()})
 			log.Printf("[CTS] write error: %v", err)
+			if firstErr == nil {
+				firstErr = err
+			}
 			continue
 		}
 		if cfg.Mode == ingestion.ModeActive {
@@ -226,4 +265,23 @@ func runCTS(ctx context.Context, db *pgxpool.Pool, cfg ingestion.Config, selecte
 		})
 		log.Printf("[CTS] %s wrote %d rows coverage=%.2f%%", day.Date.Format("2006-01-02"), written, coverage)
 	}
+	return firstErr
+}
+
+// recordCTSFailure leaves an explicit failed ledger row so a silent CTS outage
+// is visible in public.ingestion_runs even before any CSV is parsed.
+func recordCTSFailure(ctx context.Context, db *pgxpool.Pool, cfg ingestion.Config, selected time.Time, stage string, cause error) {
+	if cfg.Mode == ingestion.ModeDryRun {
+		return
+	}
+	td := selected
+	if td.IsZero() {
+		n := time.Now()
+		td = time.Date(n.Year(), n.Month(), n.Day(), 0, 0, 0, 0, n.Location())
+	}
+	run, err := ingestion.StartRun(ctx, db, "cts", "broker_activity", &td, cfg.Mode)
+	if err != nil {
+		return
+	}
+	run.Finish(ctx, db, 0, "failed", map[string]any{"stage": stage, "error": cause.Error()})
 }

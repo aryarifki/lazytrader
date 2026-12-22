@@ -41,6 +41,8 @@ type report struct {
 	QuotaUsed         int     `json:"quota_used"`
 	QuotaRemaining    int     `json:"quota_remaining"`
 	StopReason        string  `json:"stop_reason"`
+	ErrorCount        int     `json:"error_count,omitempty"`
+	FirstError        string  `json:"first_error,omitempty"`
 	DurationMS        int64   `json:"duration_ms"`
 	Note              string  `json:"note"`
 }
@@ -146,6 +148,14 @@ func run() error {
 				r.StopReason = qs.Reason
 				break
 			}
+			r.ErrorCount++
+			if r.FirstError == "" {
+				msg := err.Error()
+				if len(msg) > 160 {
+					msg = msg[:160]
+				}
+				r.FirstError = msg
+			}
 			if *verbose {
 				fmt.Fprintf(os.Stderr, "[stockbit] %s: %v\n", tk, err)
 			}
@@ -215,6 +225,9 @@ func run() error {
 		if err := os.WriteFile(*outPath, append(payload, '\n'), 0644); err != nil {
 			return err
 		}
+	}
+	if *mode == "active" && r.TickersTotal > 0 && r.TickersLabeled == 0 && r.StopReason == "" {
+		return fmt.Errorf("0/%d ticker labeled (errors=%d, first=%q)", r.TickersTotal, r.ErrorCount, r.FirstError)
 	}
 	return nil
 }

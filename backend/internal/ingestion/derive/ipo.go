@@ -5,9 +5,7 @@ import (
 	"encoding/csv"
 	"encoding/json"
 	"fmt"
-	"io"
 	"math"
-	"net/http"
 	"net/url"
 	"regexp"
 	"sort"
@@ -15,15 +13,10 @@ import (
 	"strings"
 	"time"
 
+	"github.com/aryarifki/lazytrader/backend/internal/ingestion/cts"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
-
-// ipoHTTP is the shared client for Creative Trader IPO Hunter downloads.
-var ipoHTTP = &http.Client{Timeout: 45 * time.Second}
-
-const ipoUserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 " +
-	"(KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
 
 // ipoFallbackHolidays mirrors FALLBACK_HOLIDAYS in populate_real_ipo_hunter.py.
 var ipoFallbackHolidays = map[string]string{
@@ -115,20 +108,7 @@ func parseIPONum(s string) *float64 {
 }
 
 func fetchIPO(ctx context.Context, base, name string) ([]byte, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, base+name, nil)
-	if err != nil {
-		return nil, err
-	}
-	req.Header.Set("User-Agent", ipoUserAgent)
-	resp, err := ipoHTTP.Do(req)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("IPO %s: HTTP %d", name, resp.StatusCode)
-	}
-	return io.ReadAll(resp.Body)
+	return cts.FetchRaw(ctx, base+name)
 }
 
 // IPORow is one decrypted IPO broker CSV row (D0 or daily).

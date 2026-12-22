@@ -112,9 +112,41 @@ func main() {
 		missing = fmt.Sprintf("durasi pipeline %s = %.0fs (> 30 menit)", iso, elapsed)
 	}
 
+	// Parity harian wajib lulus untuk tanggal target.
+	parityPath := filepath.Join("/root/lazytrader/reports/parity", "daily_"+target.Format("20060102")+".json")
+	parityOK := false
+	parityDetail := "laporan parity tidak ditemukan"
+	if raw, rerr := os.ReadFile(parityPath); rerr == nil {
+		var pr struct {
+			GateCoverage  bool `json:"gate_coverage"`
+			GateLotParity bool `json:"gate_lot_parity"`
+		}
+		if json.Unmarshal(raw, &pr) == nil {
+			parityOK = pr.GateCoverage && pr.GateLotParity
+			parityDetail = fmt.Sprintf("gate_coverage=%v gate_lot_parity=%v", pr.GateCoverage, pr.GateLotParity)
+		}
+	}
+	if !parityOK && missing == "" {
+		missing = fmt.Sprintf("parity %s gagal: %s", iso, parityDetail)
+	}
+	// Backup harian untuk tanggal target wajib ada.
+	backupGlob := filepath.Join("/root/lazytrader/backups", "lazytrader_"+target.Format("20060102")+"_*.sql.gz")
+	if matches, _ := filepath.Glob(backupGlob); len(matches) == 0 && missing == "" {
+		missing = fmt.Sprintf("backup harian %s tidak ditemukan (%s)", iso, backupGlob)
+	}
+	// Run pipeline yang menggantung 'running' > 2 jam dianggap proses mati.
+	var stuck int
+	_ = db.QueryRow(ctx, `SELECT count(*) FROM public.ingestion_runs
+		WHERE source='pipeline' AND trade_date=$1::date AND status='running'
+		  AND started_at < NOW() - INTERVAL '2 hours'`, iso).Scan(&stuck)
+	if stuck > 0 && missing == "" {
+		missing = fmt.Sprintf("%d run pipeline berstatus running > 2 jam", stuck)
+	}
+
 	out := map[string]any{
 		"date": iso, "pipeline_status": status, "coverage_pct": covPct,
-		"elapsed_s": elapsed, "ok": missing == "",
+		"elapsed_s": elapsed, "parity_ok": parityOK, "stuck_running": stuck,
+		"ok": missing == "",
 	}
 	if missing == "" {
 		payload, _ := json.Marshal(out)

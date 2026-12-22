@@ -109,6 +109,13 @@ func runStep(ctx context.Context, db *pgxpool.Pool, date time.Time, step string,
 			Written: written, ActiveTickers: active, CoveredTickers: covered,
 			CoveragePct: pct, WithStockbit: stockbitCount,
 		}
+		if active > 0 && pct < 99.0 {
+			err := fmt.Errorf("broker_flow coverage %.2f%% < 99%% (covered=%d active=%d)", pct, covered, active)
+			run.Finish(ctx, db, written, "failed", map[string]any{
+				"active_tickers": active, "covered": covered, "coverage_pct": pct, "error": err.Error(),
+			})
+			return err
+		}
 		run.Finish(ctx, db, written, "ok", map[string]any{
 			"active_tickers": active, "covered": covered, "coverage_pct": pct,
 		})
