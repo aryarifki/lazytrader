@@ -269,7 +269,7 @@ export default function IpoHunterPage() {
                 ["analisis", "Analisis", "ph:chart-line-up-duotone"],
                 ["list", "IPO List", "ph:table-duotone"],
                 ["screener", "IPO Screener", "ph:funnel-duotone"],
-                ["explorer", "Explorer", "ph:radar-duotone"],
+                ["explorer", "Explorer", "ph:crosshair-duotone"],
               ] as const
             ).map(([v, lbl, ico]) => (
               <button

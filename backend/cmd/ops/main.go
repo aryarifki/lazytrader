@@ -37,7 +37,7 @@ func main() {
 	steps := flag.String("steps", "audit,cache,backup", "comma list: audit,heal,cache,backup")
 	window := flag.Int("window", 14, "audit window in days")
 	backupDir := flag.String("backup-dir", "/root/lazytrader/backups", "backup destination directory")
-	backupKeep := flag.Int("backup-keep", 7, "number of dumps to retain")
+	backupKeep := flag.Int("backup-keep", 3, "number of dumps to retain")
 	cachePattern := flag.String("cache-pattern", "*", "Redis SCAN pattern to purge")
 	cacheDry := flag.Bool("cache-dry-run", false, "count matches without deleting")
 	reportDir := flag.String("report-dir", "/root/lazytrader/reports/coverage", "audit report directory")

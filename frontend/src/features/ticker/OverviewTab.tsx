@@ -1,32 +1,16 @@
 import { Icon } from "@iconify/react";
-import {
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  Bar,
-  ComposedChart,
-  ReferenceLine,
-} from "recharts";
+import ReactECharts from "echarts-for-react";
 import { fmtRp, signedColor, getProfileTextColor } from "@/lib/format";
+import { useChartTheme } from "@/lib/chartTheme";
 import {
   TopBrokerSummaryCard,
   PricePerformanceCard,
   ProfileBrokerDetailCard,
 } from "./OverviewTables";
-import type { SmartDailyRow, TickerDetailData } from "./types";
-
-interface SmartBarProps {
-  x?: number;
-  y?: number;
-  width?: number;
-  height?: number;
-  payload?: SmartDailyRow;
-}
+import type { TickerDetailData } from "./types";
 
 export default function OverviewTab({ data, isLoading }: { data?: TickerDetailData; isLoading: boolean }) {
+  const t = useChartTheme();
   if (isLoading) {
     return (
       <div className="text-[var(--md-sys-color-on-surface-variant)] text-xs font-mono font-bold animate-pulse">
@@ -51,6 +35,142 @@ export default function OverviewTab({ data, isLoading }: { data?: TickerDetailDa
   const retail = data.retail_summary || null;
   const profileFlow = data.profile_flow || [];
   const maxProfileAbs = Math.max(...profileFlow.map((r) => Math.abs(r.net)), 1);
+
+  const axisLabel = { color: t.onSurfaceVariant, fontSize: 10, fontWeight: 600 };
+  const tooltipBase = {
+    trigger: "axis" as const,
+    backgroundColor: t.surfaceHigh,
+    borderColor: t.outlineVariant,
+    textStyle: { color: t.onSurface, fontSize: 11, fontWeight: 700, fontFamily: "Inter, sans-serif" },
+  };
+
+  const priceOption = {
+    animation: false,
+    grid: { left: 8, right: 8, top: 8, bottom: 8, containLabel: true },
+    xAxis: {
+      type: "category",
+      data: chartData.map((p) => p.date),
+      axisLabel,
+      axisLine: { lineStyle: { color: t.outlineVariant } },
+      axisTick: { show: false },
+    },
+    yAxis: [
+      {
+        type: "value",
+        scale: true,
+        axisLabel,
+        splitLine: { lineStyle: { color: t.splitLine, type: "dashed" } },
+      },
+      { type: "value", position: "right", axisLabel, splitLine: { show: false } },
+    ],
+    tooltip: {
+      ...tooltipBase,
+      formatter: (params: Array<{ seriesName: string; value: number; marker: string; axisValue: string }>) => {
+        if (!params?.length) return "";
+        const rows = params.map((p) => {
+          const value =
+            p.seriesName === "Bandar VWAP"
+              ? `Rp ${Number(p.value ?? 0).toLocaleString("id-ID")}`
+              : fmtRp(Number(p.value ?? 0));
+          return `${p.marker} ${p.seriesName}: <b>${value}</b>`;
+        });
+        return `<div style="font-weight:800;margin-bottom:4px;color:${t.onSurfaceVariant}">${params[0].axisValue}</div>${rows.join("<br/>")}`;
+      },
+    },
+    series: [
+      {
+        name: "Volume",
+        type: "bar",
+        yAxisIndex: 1,
+        data: chartData.map((p) => Number(p.volume ?? 0)),
+        itemStyle: { color: t.isDark ? "rgba(202,196,208,0.3)" : "rgba(121,116,126,0.3)" },
+        barMaxWidth: 16,
+      },
+      {
+        name: "Close",
+        type: "line",
+        yAxisIndex: 0,
+        data: chartData.map((p) => p.close),
+        smooth: true,
+        symbol: "none",
+        lineStyle: { width: 2.5, color: "#f59e0b" },
+        itemStyle: { color: "#f59e0b" },
+      },
+      {
+        name: "Bandar VWAP",
+        type: "line",
+        yAxisIndex: 0,
+        data: chartData.map((p) => p.bandar_vwap ?? null),
+        smooth: true,
+        symbol: "none",
+        connectNulls: true,
+        lineStyle: { width: 2, color: "#ec4899", type: "dashed" },
+        itemStyle: { color: "#ec4899" },
+      },
+    ],
+  };
+
+  const smartOption = {
+    animation: false,
+    grid: { left: 8, right: 8, top: 8, bottom: 8, containLabel: true },
+    xAxis: {
+      type: "category",
+      data: (data.smart_daily || []).map((r) => r.date),
+      axisLabel,
+      axisLine: { lineStyle: { color: t.outlineVariant } },
+      axisTick: { show: false },
+    },
+    yAxis: [
+      {
+        type: "value",
+        scale: true,
+        axisLabel,
+        splitLine: { lineStyle: { color: t.splitLine, type: "dashed" } },
+      },
+      { type: "value", position: "right", axisLabel, splitLine: { show: false } },
+    ],
+    tooltip: {
+      ...tooltipBase,
+      formatter: (params: Array<{ seriesName: string; value: number; marker: string; axisValue: string }>) => {
+        if (!params?.length) return "";
+        const rows = params.map((p) => `${p.marker} ${p.seriesName}: <b>${fmtRp(Number(p.value ?? 0))}</b>`);
+        return `<div style="font-weight:800;margin-bottom:4px;color:${t.onSurfaceVariant}">${params[0].axisValue}</div>${rows.join("<br/>")}`;
+      },
+    },
+    series: [
+      {
+        name: "Smart Net",
+        type: "bar",
+        yAxisIndex: 0,
+        barMaxWidth: 16,
+        data: (data.smart_daily || []).map((r) => ({
+          value: r.smart_net,
+          itemStyle: {
+            color: (r.smart_net ?? 0) >= 0 ? t.positive : t.negative,
+            opacity: 0.9,
+            borderRadius: [3, 3, 0, 0],
+          },
+        })),
+        markLine: {
+          silent: true,
+          symbol: "none",
+          label: { show: false },
+          lineStyle: { color: t.outline, width: 1 },
+          data: [{ yAxis: 0 }],
+        },
+      },
+      {
+        name: "Cumulative Net",
+        type: "line",
+        yAxisIndex: 1,
+        data: (data.smart_daily || []).map((r) => r.cumulative_net),
+        smooth: true,
+        symbol: "none",
+        lineStyle: { width: 2.5, color: "#38bdf8" },
+        itemStyle: { color: "#38bdf8" },
+      },
+    ],
+  };
 
   return (
     <div className="space-y-5">
@@ -98,55 +218,7 @@ export default function OverviewTab({ data, isLoading }: { data?: TickerDetailDa
           </div>
 
           <div className="h-72">
-            <ResponsiveContainer width="100%" height="100%">
-              <ComposedChart data={chartData} margin={{ top: 5, right: 5, left: 0, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--md-sys-color-outline-variant)" opacity={0.6} />
-                <XAxis
-                  dataKey="date"
-                  tick={{ fontSize: 10, fill: "var(--md-sys-color-on-surface-variant)", fontWeight: 600 }}
-                  stroke="var(--md-sys-color-outline-variant)"
-                />
-                <YAxis
-                  yAxisId="left"
-                  tick={{ fontSize: 10, fill: "var(--md-sys-color-on-surface-variant)", fontWeight: 600 }}
-                  stroke="var(--md-sys-color-outline-variant)"
-                  domain={["auto", "auto"]}
-                />
-                <YAxis
-                  yAxisId="right"
-                  orientation="right"
-                  tick={{ fontSize: 10, fill: "var(--md-sys-color-on-surface-variant)", fontWeight: 600 }}
-                  stroke="var(--md-sys-color-outline-variant)"
-                />
-                <Tooltip
-                  contentStyle={{
-                    background: "var(--md-sys-color-surface-container-highest)",
-                    border: "1px solid var(--md-sys-color-outline-variant)",
-                    borderRadius: "12px",
-                    fontSize: "11px",
-                    color: "var(--md-sys-color-on-surface)",
-                    fontWeight: 700,
-                  }}
-                  labelStyle={{ color: "var(--md-sys-color-on-surface-variant)", fontWeight: 800, marginBottom: "4px" }}
-                  formatter={(value, name) => [
-                    String(name) === "Bandar VWAP" ? `Rp ${Number(value ?? 0).toLocaleString("id-ID")}` : fmtRp(Number(value ?? 0)),
-                    String(name ?? ""),
-                  ]}
-                />
-                <Bar yAxisId="right" dataKey="volume" fill="var(--md-sys-color-outline)" opacity={0.3} radius={[3, 3, 0, 0]} />
-                <Line yAxisId="left" type="monotone" dataKey="close" stroke="#f59e0b" strokeWidth={2.5} dot={false} />
-                <Line
-                  yAxisId="left"
-                  type="monotone"
-                  dataKey="bandar_vwap"
-                  stroke="#ec4899"
-                  strokeWidth={2}
-                  strokeDasharray="4 4"
-                  dot={false}
-                  name="Bandar VWAP"
-                />
-              </ComposedChart>
-            </ResponsiveContainer>
+            <ReactECharts option={priceOption} notMerge style={{ height: "100%", width: "100%", zIndex: 0 }} />
           </div>
         </div>
 
@@ -239,50 +311,7 @@ export default function OverviewTab({ data, isLoading }: { data?: TickerDetailDa
             Smart-Money Daily Flow
           </h3>
           <div className="h-64">
-            <ResponsiveContainer width="100%" height="100%">
-              <ComposedChart data={data.smart_daily || []} margin={{ top: 5, right: 5, left: 0, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--md-sys-color-outline-variant)" opacity={0.6} />
-                <XAxis
-                  dataKey="date"
-                  tick={{ fontSize: 10, fill: "var(--md-sys-color-on-surface-variant)", fontWeight: 600 }}
-                  stroke="var(--md-sys-color-outline-variant)"
-                />
-                <YAxis
-                  yAxisId="left"
-                  tick={{ fontSize: 10, fill: "var(--md-sys-color-on-surface-variant)", fontWeight: 600 }}
-                  stroke="var(--md-sys-color-outline-variant)"
-                />
-                <YAxis
-                  yAxisId="right"
-                  orientation="right"
-                  tick={{ fontSize: 10, fill: "var(--md-sys-color-on-surface-variant)", fontWeight: 600 }}
-                  stroke="var(--md-sys-color-outline-variant)"
-                />
-                <Tooltip
-                  contentStyle={{
-                    background: "var(--md-sys-color-surface-container-highest)",
-                    border: "1px solid var(--md-sys-color-outline-variant)",
-                    borderRadius: "12px",
-                    fontSize: "11px",
-                    color: "var(--md-sys-color-on-surface)",
-                    fontWeight: 700,
-                  }}
-                  labelStyle={{ color: "var(--md-sys-color-on-surface-variant)", fontWeight: 800, marginBottom: "4px" }}
-                  formatter={(value, name) => [fmtRp(Number(value ?? 0)), String(name ?? "")]}
-                />
-                <Bar
-                  yAxisId="left"
-                  dataKey="smart_net"
-                  shape={(rawProps: unknown) => {
-                    const { x = 0, y = 0, width = 0, height = 0, payload } = rawProps as SmartBarProps;
-                    const color = (payload?.smart_net ?? 0) >= 0 ? "var(--color-positive)" : "var(--color-negative)";
-                    return <rect x={x} y={y} width={width} height={height} fill={color} opacity={0.9} rx={3} />;
-                  }}
-                />
-                <Line yAxisId="right" type="monotone" dataKey="cumulative_net" stroke="#38bdf8" strokeWidth={2.5} dot={false} />
-                <ReferenceLine yAxisId="left" y={0} stroke="var(--md-sys-color-outline)" strokeWidth={1} />
-              </ComposedChart>
-            </ResponsiveContainer>
+            <ReactECharts option={smartOption} notMerge style={{ height: "100%", width: "100%", zIndex: 0 }} />
           </div>
         </div>
 

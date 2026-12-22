@@ -1,17 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import useSWR from "swr";
 import { Icon } from "@iconify/react";
-import {
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  ReferenceLine,
-} from "recharts";
+import ReactECharts from "echarts-for-react";
 import { fmtRp, signedColor, getProfileTextColor } from "@/lib/format";
+import { useChartTheme } from "@/lib/chartTheme";
 import BrokerFlowDetails from "./BrokerFlowDetails";
 import type { BrokerFlowData } from "./types";
 
@@ -19,8 +11,8 @@ const fetcher = (url: string) => fetch(url, { credentials: "include" }).then((r)
 
 const COLORS = [
   "#3b82f6",
-  "var(--color-negative)",
-  "var(--color-positive)",
+  "#f43f5e",
+  "#10b981",
   "#f59e0b",
   "#8b5cf6",
   "#06b6d4",
@@ -46,6 +38,7 @@ export default function BrokerFlowTab({
   const [customDistStart, setCustomDistStart] = useState<string | null>(null);
   const [customDistEnd, setCustomDistEnd] = useState<string | null>(null);
   const [profileFilter, setProfileFilter] = useState("all");
+  const t = useChartTheme();
 
   useEffect(() => {
     try {
@@ -145,6 +138,62 @@ export default function BrokerFlowTab({
   const profileFlow = data?.profile_flow || [];
   const profileDetail = data?.profile_broker_detail || [];
   const maxProfileAbs = Math.max(...profileFlow.map((r) => Math.abs(r.net)), 1);
+
+  const flowOption = {
+    animation: false,
+    grid: { left: 8, right: 8, top: 8, bottom: 8, containLabel: true },
+    xAxis: {
+      type: "category",
+      data: chartData.map((d) => d.date),
+      boundaryGap: false,
+      axisTick: { show: false },
+      axisLine: { show: false },
+      axisLabel: { color: t.onSurfaceVariant, fontSize: 10, fontWeight: 600 },
+    },
+    yAxis: {
+      type: "value",
+      scale: true,
+      axisLine: { show: false },
+      axisTick: { show: false },
+      axisLabel: { color: t.onSurfaceVariant, fontSize: 10, fontWeight: 600 },
+      splitLine: { lineStyle: { color: t.splitLine, type: "dashed" } },
+    },
+    tooltip: {
+      trigger: "axis",
+      backgroundColor: t.surfaceHigh,
+      borderColor: t.outlineVariant,
+      textStyle: { color: t.onSurface, fontSize: 12, fontWeight: 700, fontFamily: "Inter, sans-serif" },
+      formatter: (params: Array<{ seriesName: string; value: number; marker: string; axisValue: string }>) => {
+        if (!params?.length) return "";
+        const rows = params.map(
+          (p) => `${p.marker} ${p.seriesName}: <b>Rp ${Number(p.value ?? 0).toFixed(2)} B</b>`
+        );
+        return `<div style="font-weight:800;margin-bottom:4px;color:${t.onSurfaceVariant}">${params[0].axisValue}</div>${rows.join("<br/>")}`;
+      },
+    },
+    series: activeCodes.map((code, i) => ({
+      name: code,
+      type: "line",
+      data: chartData.map((d) => (d[code] ?? null) as number | null),
+      smooth: true,
+      connectNulls: true,
+      symbol: "circle",
+      symbolSize: 5,
+      lineStyle: { width: 3, color: COLORS[i % COLORS.length] },
+      itemStyle: { color: COLORS[i % COLORS.length] },
+      ...(i === 0
+        ? {
+            markLine: {
+              silent: true,
+              symbol: "none",
+              label: { show: false },
+              lineStyle: { color: t.outline, width: 1.5 },
+              data: [{ yAxis: 0 }],
+            },
+          }
+        : {}),
+    })),
+  };
 
   const filteredProfileDetail =
     profileFilter === "all" ? profileDetail : profileDetail.filter((r) => r.profile_key === profileFilter);
@@ -254,59 +303,7 @@ export default function BrokerFlowTab({
             </span>
           </h3>
           <div className="h-80 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={chartData} margin={{ top: 5, right: 5, left: -10, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--md-sys-color-outline-variant)" strokeOpacity={0.5} vertical={false} />
-                <XAxis
-                  dataKey="date"
-                  tick={{ fontSize: 10, fill: "var(--md-sys-color-on-surface-variant)", fontWeight: 600 }}
-                  stroke="var(--md-sys-color-outline-variant)"
-                  axisLine={false}
-                  tickLine={false}
-                  dy={10}
-                />
-                <YAxis
-                  tick={{ fontSize: 10, fill: "var(--md-sys-color-on-surface-variant)", fontWeight: 600 }}
-                  stroke="var(--md-sys-color-outline-variant)"
-                  axisLine={false}
-                  tickLine={false}
-                  label={{
-                    value: "Cumulative Net (Rp B)",
-                    angle: -90,
-                    position: "insideLeft",
-                    fill: "var(--md-sys-color-on-surface-variant)",
-                    fontSize: 10,
-                    fontWeight: 700,
-                  }}
-                />
-                <Tooltip
-                  contentStyle={{
-                    background: "var(--md-sys-color-surface-container-highest)",
-                    border: "1px solid var(--md-sys-color-outline-variant)",
-                    borderRadius: "16px",
-                    fontSize: "12px",
-                    color: "var(--md-sys-color-on-surface)",
-                    fontWeight: 700,
-                    boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1)",
-                  }}
-                  labelStyle={{ color: "var(--md-sys-color-on-surface-variant)", fontWeight: 800, marginBottom: "4px" }}
-                  formatter={(value, name) => [`Rp ${Number(value ?? 0).toFixed(2)} B`, String(name ?? "")]}
-                />
-                <ReferenceLine y={0} stroke="var(--md-sys-color-outline)" strokeWidth={1.5} />
-                {activeCodes.map((code, i) => (
-                  <Line
-                    key={code}
-                    type="monotone"
-                    dataKey={code}
-                    stroke={COLORS[i % COLORS.length]}
-                    strokeWidth={3}
-                    dot={{ r: 3, strokeWidth: 1 }}
-                    activeDot={{ r: 6, stroke: "var(--md-sys-color-surface)", strokeWidth: 2 }}
-                    connectNulls
-                  />
-                ))}
-              </LineChart>
-            </ResponsiveContainer>
+            <ReactECharts option={flowOption} notMerge style={{ height: "100%", width: "100%", zIndex: 0 }} />
           </div>
         </div>
       )}

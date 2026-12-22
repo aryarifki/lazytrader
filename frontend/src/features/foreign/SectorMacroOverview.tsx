@@ -244,7 +244,7 @@ export default function SectorMacroOverview({
       {/* FOREIGN ACTION RADAR MINI TICKER */}
       <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--md-sys-color-outline-variant)]/40 text-[11px]">
         <span className="text-[var(--md-sys-color-on-surface-variant)] font-semibold flex items-center gap-1">
-          <Icon icon="ph:radar-duotone" width="14" className="text-[var(--md-sys-color-primary)]" />
+          <Icon icon="ph:crosshair-duotone" width="14" className="text-[var(--md-sys-color-primary)]" />
           Distribusi Status Asing Sektoral:
         </span>
         <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 font-bold">

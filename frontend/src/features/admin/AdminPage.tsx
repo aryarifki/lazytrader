@@ -182,7 +182,7 @@ export default function AdminPage() {
               aria-label="Toggle login akses full fitur"
             >
               <span className={`pointer-events-none inline-flex items-center justify-center h-7 w-7 transform rounded-full bg-white text-neutral-800 shadow-md ring-0 transition duration-200 ease-in-out ${isGateActive ? "translate-x-6" : "translate-x-0"}`}>
-                <Icon icon={isUpdatingGate ? "eos-icons:loading" : isGateActive ? "ph:lock-fill" : "ph:lock-open-fill"} width="14" className={isGateActive ? "text-[var(--md-sys-color-primary)]" : "text-neutral-600"} />
+                <Icon icon={isUpdatingGate ? "ph:spinner-gap-bold" : isGateActive ? "ph:lock-fill" : "ph:lock-open-fill"} width="14" className={isGateActive ? "text-[var(--md-sys-color-primary)]" : "text-neutral-600"} />
               </span>
             </button>
           </div>
@@ -212,7 +212,7 @@ export default function AdminPage() {
             </thead>
             <tbody className="divide-y divide-[var(--md-sys-color-outline-variant)]">
               {isLoading ? (
-                <tr><td colSpan={4} className="p-8 text-center text-[var(--md-sys-color-on-surface-variant)]"><Icon icon="eos-icons:loading" width="24" className="mx-auto" /></td></tr>
+                <tr><td colSpan={4} className="p-8 text-center text-[var(--md-sys-color-on-surface-variant)]"><Icon icon="ph:spinner-gap-bold" width="24" className="mx-auto" /></td></tr>
               ) : users.length === 0 ? (
                 <tr><td colSpan={4} className="p-8 text-center text-[var(--md-sys-color-on-surface-variant)]">Belum ada pengguna terdaftar.</td></tr>
               ) : (

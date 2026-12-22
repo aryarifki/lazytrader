@@ -1,6 +1,7 @@
 package spa
 
 import (
+	"mime"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -13,6 +14,29 @@ var legacyRedirects = map[string]string{
 	"/backtest":         "/signal?tab=backtest",
 	"/market-report":    "/admin/market-report",
 	"/report-generator": "/admin/market-report",
+}
+
+func acceptsGzip(r *http.Request) bool {
+	return strings.Contains(r.Header.Get("Accept-Encoding"), "gzip")
+}
+
+// servePrecompressed menyajikan file .gz hasil precompress Vite bila ada.
+// Return true kalau file .gz berhasil disajikan.
+func servePrecompressed(w http.ResponseWriter, r *http.Request, path string) bool {
+	if !acceptsGzip(r) {
+		return false
+	}
+	gzPath := path + ".gz"
+	if info, err := os.Stat(gzPath); err != nil || info.IsDir() {
+		return false
+	}
+	if ctype := mime.TypeByExtension(filepath.Ext(path)); ctype != "" {
+		w.Header().Set("Content-Type", ctype)
+	}
+	w.Header().Set("Content-Encoding", "gzip")
+	w.Header().Set("Vary", "Accept-Encoding")
+	http.ServeFile(w, r, gzPath)
+	return true
 }
 
 // Handler serves built Vite static assets and falls back to index.html for SPA routes.
@@ -37,6 +61,9 @@ func Handler(distDir string) http.Handler {
 			if strings.HasPrefix(p, "/assets/") {
 				w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
 			}
+			if servePrecompressed(w, r, candidate) {
+				return
+			}
 			fs.ServeHTTP(w, r)
 			return
 		}
@@ -47,6 +74,9 @@ func Handler(distDir string) http.Handler {
 			return
 		}
 		w.Header().Set("Cache-Control", "no-cache")
+		if servePrecompressed(w, r, indexPath) {
+			return
+		}
 		http.ServeFile(w, r, indexPath)
 	})
 }

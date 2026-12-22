@@ -8,7 +8,7 @@ export const TERMINAL_ITEMS = [
     path: "/mmd",
     label: "MM Detector Pro",
     desc: "Deteksi bandar & klaster broker",
-    icon: "ph:radar-duotone",
+    icon: "ph:crosshair-duotone",
     adminOnly: false,
   },
   {

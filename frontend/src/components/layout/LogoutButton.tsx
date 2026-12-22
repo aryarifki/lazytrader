@@ -15,7 +15,7 @@ export default function LogoutButton() {
         className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] border border-[var(--md-sys-color-outline-variant)]/60 text-xs font-semibold shadow-2xs cursor-pointer opacity-90"
         title="Masuk dengan Akun Google untuk menyimpan data Anda"
       >
-        <Icon icon="logos:google-icon" width="15" />
+        <Icon icon="ph:google-logo-bold" width="15" />
         <span className="hidden sm:inline">Masuk</span>
       </button>
     );
@@ -28,7 +28,7 @@ export default function LogoutButton() {
         className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--md-sys-color-primary-container)] hover:bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary-container)] hover:text-[var(--md-sys-color-on-primary)] border border-[var(--md-sys-color-outline-variant)]/60 text-xs font-semibold transition-all duration-150 shadow-2xs cursor-pointer active:scale-95"
         title="Masuk dengan Akun Google untuk menyimpan data Anda"
       >
-        <Icon icon="logos:google-icon" width="15" />
+        <Icon icon="ph:google-logo-bold" width="15" />
         <span className="hidden sm:inline">Masuk</span>
       </button>
     );

@@ -35,7 +35,7 @@ export default function LoginPage() {
               onClick={() => signIn("google", { callbackUrl: "/pending" })}
               className="w-full flex items-center justify-center gap-3 bg-[var(--md-sys-color-surface-container-high)] hover:bg-[var(--md-sys-color-surface-container-highest)] text-[var(--md-sys-color-on-surface)] border border-[var(--md-sys-color-outline-variant)] hover:border-[var(--md-sys-color-primary)] rounded-xl px-5 py-3.5 text-sm font-bold transition-all active:scale-[0.99] shadow-xs cursor-pointer"
             >
-              <Icon icon="logos:google-icon" width="20" />
+              <Icon icon="ph:google-logo-bold" width="20" />
               <span>Masuk dengan Google</span>
             </button>
 
@@ -54,7 +54,7 @@ export default function LoginPage() {
                 rel="noopener noreferrer"
                 className="flex items-center justify-center gap-2 bg-[#25D366]/10 hover:bg-[#25D366]/20 text-[#0f5132] dark:text-[#4ade80] border border-[#25D366]/40 dark:border-[#25D366]/35 rounded-xl px-3 sm:px-4 py-3 text-xs sm:text-sm font-bold transition-all active:scale-[0.98] shadow-xs cursor-pointer group"
               >
-                <Icon icon="logos:whatsapp-icon" width="20" className="flex-shrink-0 transition-transform group-hover:scale-110" />
+                <Icon icon="ph:whatsapp-logo-bold" width="20" className="flex-shrink-0 transition-transform group-hover:scale-110" />
                 <span className="truncate">WhatsApp</span>
               </a>
 
@@ -64,7 +64,7 @@ export default function LoginPage() {
                 rel="noopener noreferrer"
                 className="flex items-center justify-center gap-2 bg-[#0088cc]/10 hover:bg-[#0088cc]/20 text-[#0c5460] dark:text-[#38bdf8] border border-[#0088cc]/40 dark:border-[#0088cc]/35 rounded-xl px-3 sm:px-4 py-3 text-xs sm:text-sm font-bold transition-all active:scale-[0.98] shadow-xs cursor-pointer group"
               >
-                <Icon icon="logos:telegram" width="20" className="flex-shrink-0 transition-transform group-hover:scale-110" />
+                <Icon icon="ph:telegram-logo-bold" width="20" className="flex-shrink-0 transition-transform group-hover:scale-110" />
                 <span className="truncate">Grup Telegram</span>
               </a>
             </div>

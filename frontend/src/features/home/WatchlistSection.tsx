@@ -274,7 +274,7 @@ export default function WatchlistSection() {
 
       {loaded && myList.length === 0 && (
         <div className="py-16 flex flex-col items-center justify-center text-center bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)]/60 rounded-3xl shadow-xs">
-          <Icon icon="ph:binocular-duotone" width="48" className="mb-3 text-[var(--md-sys-color-primary)] opacity-80" />
+          <Icon icon="ph:binoculars-duotone" width="48" className="mb-3 text-[var(--md-sys-color-primary)] opacity-80" />
           <p className="text-sm font-bold text-[var(--md-sys-color-on-surface)]">
             Watchlist pantauan Anda masih kosong.
           </p>

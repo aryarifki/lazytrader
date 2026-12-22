@@ -1,18 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
 import useSWR from "swr";
 import { Icon } from "@iconify/react";
-import {
-  ComposedChart,
-  Line,
-  Area,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  ReferenceLine,
-} from "recharts";
+import ReactECharts from "echarts-for-react";
 import { fmtRp, fmtPct } from "@/lib/format";
+import { useChartTheme } from "@/lib/chartTheme";
 import type { EventStudyChartPoint, ValidationV2Data } from "./types";
 
 const fetcher = (url: string) => fetch(url, { credentials: "include" }).then((res) => res.json());
@@ -36,6 +27,7 @@ export default function ValidationTab({
 }: ValidationProps) {
   const [scanMode, setScanMode] = useState<"ticker" | "all">("ticker");
   const [showIndividual, setShowIndividual] = useState(false);
+  const t = useChartTheme();
 
   useEffect(() => {
     try {
@@ -117,6 +109,100 @@ export default function ValidationTab({
 
   const isBullish = chartData.length > 0 && chartData[chartData.length - 1].median >= 100;
   const themeColor = isBullish ? "#10b981" : "#f43f5e";
+
+  const eventOption = {
+    animation: false,
+    grid: { left: 8, right: 16, top: 8, bottom: 8, containLabel: true },
+    xAxis: {
+      type: "category",
+      data: chartData.map((p) => p.day),
+      boundaryGap: false,
+      axisLabel: { color: t.onSurfaceVariant, fontSize: 10, fontWeight: 600 },
+      axisLine: { show: false },
+      axisTick: { show: false },
+    },
+    yAxis: {
+      type: "value",
+      scale: true,
+      axisLabel: {
+        color: t.onSurfaceVariant,
+        fontSize: 10,
+        fontWeight: 600,
+        formatter: (v: number) => Number(v).toFixed(1),
+      },
+      axisLine: { show: false },
+      axisTick: { show: false },
+      splitLine: { lineStyle: { color: t.splitLine, type: "dashed" } },
+    },
+    tooltip: {
+      trigger: "axis",
+      backgroundColor: t.surfaceHigh,
+      borderColor: t.outlineVariant,
+      textStyle: { color: t.onSurface, fontSize: 12, fontWeight: 700, fontFamily: "Inter, sans-serif" },
+      formatter: (params: Array<{ seriesName: string; value: number; marker: string; axisValue: string }>) => {
+        const rows = (params || []).filter((p) => !["range-base", "range"].includes(p.seriesName));
+        if (!rows.length) return "";
+        return `<div style="font-weight:800;margin-bottom:4px;color:${t.onSurfaceVariant}">${rows[0].axisValue}</div>`
+          + rows.map((p) => `${p.marker} ${p.seriesName}: <b>${Number(p.value).toFixed(2)}</b>`).join("<br/>");
+      },
+    },
+    series: [
+      ...(showIndividual
+        ? (data.event_study?.paths || []).map((path) => ({
+            name: path.id,
+            type: "line",
+            data: chartData.map((row) => row[path.id] as number | undefined),
+            smooth: true,
+            symbol: "none",
+            lineStyle: { width: 1.5, color: t.outline, opacity: 0.4 },
+            itemStyle: { color: t.outline },
+            z: 1,
+            tooltip: { show: false },
+          }))
+        : []),
+      {
+        name: "range-base",
+        type: "line",
+        data: chartData.map((p) => p.range?.[0] ?? null),
+        stack: "range",
+        symbol: "none",
+        lineStyle: { opacity: 0 },
+        silent: true,
+        tooltip: { show: false },
+        z: 0,
+      },
+      {
+        name: "range",
+        type: "line",
+        data: chartData.map((p) => (p.range ? p.range[1] - p.range[0] : null)),
+        stack: "range",
+        symbol: "none",
+        lineStyle: { opacity: 0 },
+        areaStyle: { color: themeColor, opacity: 0.15 },
+        silent: true,
+        tooltip: { show: false },
+        z: 0,
+      },
+      {
+        name: "Median",
+        type: "line",
+        data: chartData.map((p) => p.median),
+        smooth: true,
+        symbol: "circle",
+        symbolSize: 7,
+        lineStyle: { width: 3, color: themeColor },
+        itemStyle: { color: themeColor, borderColor: t.isDark ? "#2B2930" : "#F9EDE1", borderWidth: 2 },
+        z: 2,
+        markLine: {
+          silent: true,
+          symbol: "none",
+          label: { show: false },
+          lineStyle: { color: t.outline, type: "dashed", width: 1.5 },
+          data: [{ yAxis: 100 }],
+        },
+      },
+    ],
+  };
 
   return (
     <div className="space-y-6 sm:space-y-8 animate-fade-in">
@@ -280,70 +366,7 @@ export default function ValidationTab({
         ) : (
           <React.Fragment>
             <div className="h-72 mb-8">
-              <ResponsiveContainer width="100%" height="100%">
-                <ComposedChart data={chartData} margin={{ top: 5, right: 20, left: -20, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="var(--md-sys-color-outline-variant)" strokeOpacity={0.5} vertical={false} />
-                  <XAxis
-                    dataKey="day"
-                    stroke="var(--md-sys-color-outline-variant)"
-                    fontSize={10}
-                    fill="var(--md-sys-color-on-surface-variant)"
-                    fontWeight={600}
-                    tickLine={false}
-                    axisLine={false}
-                    dy={10}
-                  />
-                  <YAxis
-                    domain={["auto", "auto"]}
-                    stroke="var(--md-sys-color-outline-variant)"
-                    fontSize={10}
-                    fill="var(--md-sys-color-on-surface-variant)"
-                    fontWeight={600}
-                    tickLine={false}
-                    axisLine={false}
-                    tickFormatter={(val) => Number(val).toFixed(1)}
-                  />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: "var(--md-sys-color-surface-container-highest)",
-                      borderColor: "var(--md-sys-color-outline-variant)",
-                      borderRadius: "16px",
-                      fontSize: "12px",
-                      boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
-                      fontWeight: 700,
-                    }}
-                    itemStyle={{ color: "var(--md-sys-color-on-surface)" }}
-                    labelStyle={{ color: "var(--md-sys-color-on-surface-variant)", fontWeight: 800, marginBottom: "4px" }}
-                  />
-                  <ReferenceLine y={100} stroke="var(--md-sys-color-outline)" strokeDasharray="4 4" strokeWidth={1.5} />
-
-                  {showIndividual &&
-                    (data.event_study?.paths || []).map((path) => (
-                      <Line
-                        key={path.id}
-                        type="monotone"
-                        dataKey={path.id}
-                        stroke="var(--md-sys-color-outline)"
-                        strokeWidth={1.5}
-                        dot={false}
-                        opacity={0.4}
-                        activeDot={false}
-                        isAnimationActive={false}
-                      />
-                    ))}
-
-                  <Area type="monotone" dataKey="range" fill={themeColor} fillOpacity={0.15} stroke="none" isAnimationActive={false} />
-                  <Line
-                    type="monotone"
-                    dataKey="median"
-                    stroke={themeColor}
-                    strokeWidth={3}
-                    dot={{ r: 4, fill: themeColor, strokeWidth: 2, stroke: "var(--md-sys-color-surface-container)" }}
-                    activeDot={{ r: 6 }}
-                    isAnimationActive={false}
-                  />
-                </ComposedChart>
-              </ResponsiveContainer>
+              <ReactECharts option={eventOption} notMerge style={{ height: "100%", width: "100%", zIndex: 0 }} />
             </div>
 
             <div className="bg-[var(--md-sys-color-surface)] border border-[var(--md-sys-color-outline-variant)] rounded-[20px] shadow-sm overflow-hidden transition-colors duration-300">

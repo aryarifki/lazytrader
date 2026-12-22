@@ -41,7 +41,7 @@ func Run(ctx context.Context, databaseURL string, opt Options) (Result, error) {
 		opt.Dir = "/root/lazytrader/backups"
 	}
 	if opt.Keep <= 0 {
-		opt.Keep = 7
+		opt.Keep = 3
 	}
 	if opt.Timeout <= 0 {
 		opt.Timeout = 10 * time.Minute

@@ -32,7 +32,7 @@ export default function PendingPage() {
               rel="noopener noreferrer"
               className="flex items-center justify-center gap-2 bg-[#25D366]/10 hover:bg-[#25D366]/20 text-[#0f5132] dark:text-[#4ade80] border border-[#25D366]/40 dark:border-[#25D366]/35 px-3 py-3 rounded-xl font-bold text-xs sm:text-sm transition-all active:scale-[0.98] shadow-xs cursor-pointer group"
             >
-              <Icon icon="logos:whatsapp-icon" width="18" className="flex-shrink-0 transition-transform group-hover:scale-110" />
+              <Icon icon="ph:whatsapp-logo-bold" width="18" className="flex-shrink-0 transition-transform group-hover:scale-110" />
               <span className="truncate">WhatsApp</span>
             </a>
 
@@ -42,7 +42,7 @@ export default function PendingPage() {
               rel="noopener noreferrer"
               className="flex items-center justify-center gap-2 bg-[#0088cc]/10 hover:bg-[#0088cc]/20 text-[#0c5460] dark:text-[#38bdf8] border border-[#0088cc]/40 dark:border-[#0088cc]/35 px-3 py-3 rounded-xl font-bold text-xs sm:text-sm transition-all active:scale-[0.98] shadow-xs cursor-pointer group"
             >
-              <Icon icon="logos:telegram" width="18" className="flex-shrink-0 transition-transform group-hover:scale-110" />
+              <Icon icon="ph:telegram-logo-bold" width="18" className="flex-shrink-0 transition-transform group-hover:scale-110" />
               <span className="truncate">Grup Telegram</span>
             </a>
           </div>
