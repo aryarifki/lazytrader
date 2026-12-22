@@ -52,9 +52,9 @@ func main() {
 	}
 	defer dbPool.Close()
 
-	invCache := cache.NewStoreWithPrefix(cfg.RedisHost, cfg.RedisPort, cfg.RedisDBInvestowl, 256, cfg.RedisKeyPrefix)
+	invCache := cache.NewStoreWithPrefix(cfg.RedisHost, cfg.RedisPort, cfg.RedisDBInvestowl, 32<<20, cfg.RedisKeyPrefix)
 	defer invCache.Close()
-	termCache := cache.NewStoreWithPrefix(cfg.RedisHost, cfg.RedisPort, cfg.RedisDBTerminal, 256, cfg.RedisKeyPrefix)
+	termCache := cache.NewStoreWithPrefix(cfg.RedisHost, cfg.RedisPort, cfg.RedisDBTerminal, 32<<20, cfg.RedisKeyPrefix)
 	defer termCache.Close()
 
 	flagStore := flags.NewStore(cfg.FeatureFlagsPath)

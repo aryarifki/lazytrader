@@ -34,19 +34,19 @@ type Store struct {
 	prefix string
 }
 
-// NewStore connects optionally to Redis and initializes a bounded L1 LRU cache.
-func NewStore(host string, port, db, l1MaxSize int) *Store {
-	return NewStoreWithPrefix(host, port, db, l1MaxSize, "")
+// NewStore connects optionally to Redis and initializes a byte-bounded L1 LRU cache (l1MaxBytes).
+func NewStore(host string, port, db, l1MaxBytes int) *Store {
+	return NewStoreWithPrefix(host, port, db, l1MaxBytes, "")
 }
 
 // NewMemoryOnlyStore initializes an L1-only Store without connecting to Redis (useful in unit tests).
-func NewMemoryOnlyStore(l1MaxSize int) *Store {
-	return &Store{l1: NewMemoryLRU(l1MaxSize)}
+func NewMemoryOnlyStore(l1MaxBytes int) *Store {
+	return &Store{l1: NewMemoryLRUWithMaxBytes(int64(l1MaxBytes))}
 }
 
 // NewStoreWithPrefix initializes a Store with an optional Redis key namespace prefix.
-func NewStoreWithPrefix(host string, port, db, l1MaxSize int, prefix string) *Store {
-	l1 := NewMemoryLRU(l1MaxSize)
+func NewStoreWithPrefix(host string, port, db, l1MaxBytes int, prefix string) *Store {
+	l1 := NewMemoryLRUWithMaxBytes(int64(l1MaxBytes))
 	addr := fmt.Sprintf("%s:%d", host, port)
 	client := redis.NewClient(&redis.Options{
 		Addr:         addr,

@@ -60,3 +60,83 @@ func TestStoreKeyPrefixAndNilSafety(t *testing.T) {
 		t.Fatalf("expected nil store Get to miss")
 	}
 }
+
+func TestMemoryLRU_ByteLimitEviction(t *testing.T) {
+	const limit = 1024
+	m := NewMemoryLRUWithMaxBytes(limit)
+	payload := make([]byte, 300)
+
+	m.Set("a", payload, time.Minute)
+	m.Set("b", payload, time.Minute)
+	m.Set("c", payload, time.Minute)
+	if m.Bytes() != 900 {
+		t.Fatalf("bytes=%d want 900", m.Bytes())
+	}
+	// Touch a so b becomes LRU.
+	if _, ok := m.Get("a"); !ok {
+		t.Fatal("expected a hit")
+	}
+	// Inserting d (300B) pushes 1200B over limit -> oldest (b) evicted, a and c kept.
+	m.Set("d", payload, time.Minute)
+	if got := m.Bytes(); got > limit {
+		t.Fatalf("bytes=%d exceeds limit %d", got, limit)
+	}
+	if _, ok := m.Get("b"); ok {
+		t.Fatal("expected b evicted")
+	}
+	if _, ok := m.Get("a"); !ok {
+		t.Fatal("expected a to survive")
+	}
+
+	// Oversized single entry is dropped, never stored, existing total unchanged.
+	before := m.Bytes()
+	m.Set("huge", make([]byte, limit+1), time.Minute)
+	if _, ok := m.Get("huge"); ok {
+		t.Fatal("expected oversized entry to be dropped")
+	}
+	if m.Bytes() != before {
+		t.Fatalf("bytes changed on dropped entry: %d -> %d", before, m.Bytes())
+	}
+
+	// Update to larger value evicts older entries until under limit.
+	m.Set("a", make([]byte, 800), time.Minute)
+	if m.Bytes() > limit {
+		t.Fatalf("bytes=%d exceeds limit %d after update", m.Bytes(), limit)
+	}
+}
+
+func TestMemoryLRU_ByteLimitNeverExceeded(t *testing.T) {
+	const limit = 32 * 1024
+	m := NewMemoryLRUWithMaxBytes(limit)
+	chunk := make([]byte, 1024)
+	for i := 0; i < 200; i++ {
+		m.Set(string(rune('A'+i%26))+string(rune('a'+i/26)), chunk, time.Minute)
+		if got := m.Bytes(); got > limit {
+			t.Fatalf("insert %d: bytes=%d exceeds limit %d", i, got, limit)
+		}
+	}
+}
+
+func TestStore_CacheHitMissSemanticsUnchanged(t *testing.T) {
+	s := NewMemoryOnlyStore(32 << 20)
+	ctx := t.Context()
+
+	if _, ok := s.Get(ctx, "screener:list"); ok {
+		t.Fatal("expected miss before Set")
+	}
+	payload := make([]byte, 335*1024)
+	s.Set(ctx, "screener:list", payload, time.Minute)
+	got, ok := s.Get(ctx, "screener:list")
+	if !ok || len(got) != len(payload) {
+		t.Fatalf("expected hit with %d bytes, got ok=%v len=%d", len(payload), ok, len(got))
+	}
+	s.Delete(ctx, "screener:list")
+	if _, ok := s.Get(ctx, "screener:list"); ok {
+		t.Fatal("expected miss after Delete")
+	}
+	s.Set(ctx, "short", []byte("x"), 5*time.Millisecond)
+	time.Sleep(15 * time.Millisecond)
+	if _, ok := s.Get(ctx, "short"); ok {
+		t.Fatal("expected miss after TTL expiry")
+	}
+}
