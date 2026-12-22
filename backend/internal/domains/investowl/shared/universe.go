@@ -13,34 +13,36 @@ import (
 var (
 	defaultWatchlist = []string{"BBCA", "BBRI", "BMRI", "BBNI", "TLKM", "ASII", "UNVR", "GOTO", "BREN", "ANTM"}
 
+	// Konstituen periode berjalan: IDX30 2 Nov 2026-29 Jan 2027;
+	// LQ45 & IDX80 evaluasi insidental BEI Peng-00218/BEI.POP/11-2026,
+	// efektif 18 Nov 2026-29 Jan 2027. Samakan dengan universe.py SMtracker.
 	idx30 = []string{
-		"ADRO", "AMMN", "AMRT", "ANTM", "ARTO", "ASII", "BBCA", "BBNI",
-		"BBRI", "BBTN", "BMRI", "BRMS", "BRPT", "BSDE", "BUKA", "CPIN",
-		"CTRA", "ESSA", "GGRM", "GOTO", "HRUM", "ICBP", "INCO", "INDF",
-		"INKP", "ISAT", "ITMG", "KLBF", "MAPI", "MBMA", "MDKA", "MEDC",
-		"PGAS", "PTBA", "SMGR", "TLKM", "TOWR", "UNTR", "UNVR",
+		"AADI", "ADMR", "ADRO", "AMRT", "ANTM", "ASII", "BBCA", "BBNI",
+		"BBRI", "BMRI", "BRPT", "BUMI", "CPIN", "DEWA", "EMTK", "GOTO",
+		"ICBP", "INCO", "INDF", "INKP", "ISAT", "JPFA", "KLBF", "MBMA",
+		"MDKA", "MEDC", "PGAS", "PTBA", "TLKM", "UNTR",
 	}
 
 	lq45 = []string{
-		"ADRO", "AMRT", "ANTM", "ARTO", "ASII", "BBCA", "BBNI", "BBRI",
-		"BBTN", "BMRI", "BRPT", "BSDE", "BUKA", "CPIN", "CTRA", "ERAA",
-		"ESSA", "EXCL", "GGRM", "GOTO", "HEAL", "HRUM", "ICBP", "INCO",
-		"INDF", "INKP", "INTP", "ISAT", "ITMG", "JPFA", "JSMR", "KLBF",
-		"MAPI", "MBMA", "MDKA", "MEDC", "MIKA", "MYOR", "PGAS", "PTBA",
-		"SMGR", "TLKM", "TOWR", "UNTR", "UNVR",
+		"AADI", "ADMR", "ADRO", "AKRA", "AMMN", "AMRT", "ANTM", "ASII",
+		"BBCA", "BBNI", "BBRI", "BBTN", "BMRI", "BRPT", "BUMI", "CPIN",
+		"DEWA", "ELSA", "EMTK", "ERAA", "ESSA", "EXCL", "GGRM", "GOTO",
+		"HRTA", "ICBP", "INCO", "INDF", "INDY", "INKP", "ISAT", "ITMG",
+		"JPFA", "KLBF", "MBMA", "MDKA", "MEDC", "PGAS", "PTBA", "PWON",
+		"SMGR", "TLKM", "UNTR", "UNVR", "WIFI",
 	}
 
 	idx80 = []string{
-		"AADI", "ACES", "ADMR", "ADRO", "AKRA", "AMMN", "AMRT", "ANTM",
-		"ARTO", "ASII", "BBCA", "BBNI", "BBRI", "BBTN", "BFIN", "BKSL",
-		"BMRI", "BRMS", "BRPT", "BSDE", "BUKA", "BUMI", "CBDK", "CMRY",
-		"CPIN", "CTRA", "CUAN", "DEWA", "DSNG", "ELSA", "EMTK", "ENRG",
-		"ERAA", "ESSA", "EXCL", "GGRM", "GOTO", "HEAL", "HRTA", "HRUM",
-		"ICBP", "INCO", "INDF", "INDY", "INKP", "ISAT", "ITMG", "JPFA",
-		"JSMR", "KIJA", "KLBF", "KPIG", "LSIP", "MAPA", "MAPI", "MBMA",
-		"MDKA", "MEDC", "MIKA", "MYOR", "NCKL", "PGAS", "PGEO", "PNLF",
-		"PTBA", "PTRO", "PWON", "RAJA", "RATU", "SCMA", "SMGR", "SMRA",
-		"SSIA", "TAPG", "TLKM", "TOWR", "TPIA", "UNTR", "UNVR", "WIFI",
+		"AADI", "AALI", "ACES", "ADMR", "ADRO", "AKRA", "AMMN", "AMRT",
+		"ANTM", "ARTO", "ASII", "BBCA", "BBNI", "BBRI", "BBTN", "BFIN",
+		"BKSL", "BMRI", "BRMS", "BRPT", "BSDE", "BUKA", "BUMI", "CBDK",
+		"CMRY", "CPIN", "CTRA", "DEWA", "DKFT", "DSNG", "ELSA", "EMTK",
+		"ENRG", "ERAA", "ESSA", "EXCL", "GGRM", "GOTO", "HRTA", "HRUM",
+		"ICBP", "IMPC", "INCO", "INDF", "INDY", "INKP", "ISAT", "ITMG",
+		"JPFA", "JSMR", "KIJA", "KLBF", "KPIG", "LSIP", "MAPA", "MBMA",
+		"MDKA", "MEDC", "MYOR", "NICL", "PGAS", "PNLF", "PTBA", "PTRO",
+		"PWON", "RAJA", "RATU", "RMKE", "SCMA", "SMDR", "SMGR", "SSIA",
+		"TAPG", "TINS", "TLKM", "TOWR", "TPIA", "UNTR", "UNVR", "WIFI",
 	}
 )
 

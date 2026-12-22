@@ -1,5 +1,6 @@
 # Emiten prioritas untuk label bandar Stockbit (Tahap 3).
-# Sumber: SMtracker config._DEFAULT_WATCHLIST + universe._IDX80 (2026-12-18).
+# Sumber: SMtracker config._DEFAULT_WATCHLIST + IDX80 resmi BEI evaluasi
+# insidental Peng-00218/BEI.POP/11-2026, efektif 18 Nov 2026-29 Jan 2027.
 # Daftar lain (≈837 emiten) diuji kelayakannya via `-scope all`, bukan ditulis
 # ke produksi sebelum keputusan label non-prioritas disetujui Adryan.
 
@@ -17,6 +18,7 @@ watchlist:
 
 idx80:
   - AADI
+  - AALI
   - ACES
   - ADMR
   - ADRO
@@ -42,8 +44,8 @@ idx80:
   - CMRY
   - CPIN
   - CTRA
-  - CUAN
   - DEWA
+  - DKFT
   - DSNG
   - ELSA
   - EMTK
@@ -53,10 +55,10 @@ idx80:
   - EXCL
   - GGRM
   - GOTO
-  - HEAL
   - HRTA
   - HRUM
   - ICBP
+  - IMPC
   - INCO
   - INDF
   - INDY
@@ -70,26 +72,25 @@ idx80:
   - KPIG
   - LSIP
   - MAPA
-  - MAPI
   - MBMA
   - MDKA
   - MEDC
-  - MIKA
   - MYOR
-  - NCKL
+  - NICL
   - PGAS
-  - PGEO
   - PNLF
   - PTBA
   - PTRO
   - PWON
   - RAJA
   - RATU
+  - RMKE
   - SCMA
+  - SMDR
   - SMGR
-  - SMRA
   - SSIA
   - TAPG
+  - TINS
   - TLKM
   - TOWR
   - TPIA
