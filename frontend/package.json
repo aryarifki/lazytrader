@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:chart": "node --test scripts/test-dual-axis-chart.mjs"
   },
   "dependencies": {
     "@iconify-json/ph": "^1.2.2",

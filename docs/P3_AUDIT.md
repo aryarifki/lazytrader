@@ -29,3 +29,9 @@ Target: `make test-backend`, `make vet`, `make build`, agregat `make ci`. Semua 
 - `make vet` dengan `fmt.Printf("%d", "bukan angka")` → exit `2` (`internal/core/cache/p3_probe_vet.go:5:33: fmt.Printf format %d has arg ... wrong type string`).
 - `make build` dengan simbol `undefinedP3Probe` → exit `2` (`undefined: undefinedP3Probe`, berhenti di `build-backend`).
 - Kembali ke `main`, branch sementara dihapus, working tree bersih (hanya `debug/` untracked milik runtime).
+
+## 3. Test chart ECharts
+
+`frontend/scripts/test-dual-axis-chart.mjs` (`npm run test:chart`, Node test runner + esbuild + `react-dom/server`; `echarts-for-react` di-mock untuk menangkap prop `option`). Data contoh 3 hari dirender lewat `DualAxisFlowChart`.
+
+**Hasil:** `✔ DualAxisFlowChart render data contoh tanpa error dan series terbentuk` — 1 pass, 0 fail. Asersi: 2 series (`Kumulatif Flow` yAxisIndex 1, `IHSG` yAxisIndex 0), masing-masing 3 titik, data harga `[7200, 7250, 7180]`, tooltip formatter mengembalikan string berisi `IHSG`.
