@@ -1,0 +1,21 @@
+# Audit Performa P3 — LazyTrader
+
+## 1. Slim `.venv`
+
+**Ukuran:** `1,209,582,121` byte (1.3 GB) → `379,838,980` byte (399 MB). Hemat `829,743,141` byte (791.3 MiB, 68.6%). Paket terpasang: 111 → 24 (+ pip/setuptools/wheel).
+
+**Metode bukti:**
+- AST import seluruh `tools/**/*.py`, `models/**/*.py`, `deploy/**/*.py`, `backend/**/*.py`, `migrations/**/*.py`.
+- Import eksternal yang benar-benar dipakai: `numpy`, `pandas`, `sklearn`, `joblib`, `psycopg2`, `sqlalchemy`, `dotenv`, `camoucat` (dijalankan dari venv terpisah `/root/.hermes/tools/camoucat-venv`, bukan `.venv` ini), `idx_bandarmology` (lokal), `telegram_bot` (tidak terpasang di `.venv`).
+- Closure dependensi pip metadata untuk set di atas + `pytest`/`pytest-cov` (tooling tes, dipertahankan).
+- Cron aktif yang memakai `.venv`: `tools/cloudflare_traffic_reporter.py` (stdlib saja). Tidak ada systemd unit yang memakai `.venv`.
+
+**Dihapus satu per satu (87 paket, tiap langkah dicek import inti masih OK):**
+`pyarrow playwright google-antigravity statsmodels plotly curl-cffi streamlit matplotlib fonttools pydeck pillow cryptography lxml networkx telethon google-genai altair pydantic-core redis kiwisolver narwhals pydantic mcp protobuf seaborn httptools google-auth peewee patsy websockets pyasn1-modules wrapt contourpy cffi rpds-py charset-normalizer anyio yfinance jinja2 pyparsing absl-py hmmlearn click jsonschema urllib3 formulaic httpx2 beautifulsoup4 pyasn1 mcp-types httpcore2 httpx uvicorn starlette httpcore idna watchdog requests attrs opentelemetry-api pycparser markupsafe certifi soupsieve platformdirs referencing pyjwt rsa python-multipart h11 tenacity distro truststore toml itsdangerous typing-inspection pyee interface-meta sse-starlette multitasking annotated-types jsonschema-specifications cycler sniffio async-timeout pyyaml pyaes`
+
+**Dipertahankan:** `cloudpickle exceptiongroup greenlet iniconfig joblib numpy packaging pandas pluggy psycopg2-binary pytest pytest-cov pygments python-dateutil python-dotenv pytz scikit-learn scipy six SQLAlchemy threadpoolctl tomli typing-extensions tzdata` (+ pip/setuptools/wheel).
+
+**Verifikasi sesudah hapus:**
+- 16 skrip `tools/**` lulus `--help` (atau eksekusi untuk `export_hgb.py`): semua OK.
+- `tools/ml_validation/test_validate_ml.py`: 8/8 checks passed.
+- `import numpy,pandas,sklearn,scipy,joblib,psycopg2,sqlalchemy,dotenv`: OK.
