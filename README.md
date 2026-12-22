@@ -171,8 +171,12 @@ cp .env.example .env   # then fill in the values (see Configuration)
 
 ```bash
 make test-backend   # run the full Go test suite (go test ./...)
+make vet            # go vet ./...
 make build          # build the frontend (tsc --noEmit + vite build), then the Go binary
+make ci             # jalankan test-backend + vet + build; berhenti keras di error pertama
 ```
+
+Jalankan `make ci` sebelum push. Setiap target memakai exit code nyata (tanpa `|| true`), jadi kegagalan tes, vet, atau build menghentikan make dengan status non-zero.
 
 The binary is produced at `backend/bin/lazytrader`.
 

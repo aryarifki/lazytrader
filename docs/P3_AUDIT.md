@@ -19,3 +19,13 @@
 - 16 skrip `tools/**` lulus `--help` (atau eksekusi untuk `export_hgb.py`): semua OK.
 - `tools/ml_validation/test_validate_ml.py`: 8/8 checks passed.
 - `import numpy,pandas,sklearn,scipy,joblib,psycopg2,sqlalchemy,dotenv`: OK.
+
+## 2. CI lokal
+
+Target: `make test-backend`, `make vet`, `make build`, agregat `make ci`. Semua memakai exit code nyata.
+
+**Bukti gagal keras (cabang sementara `p3-ci-failure-probe`, sudah dihapus):**
+- `make test-backend` dengan test sengaja gagal → exit `2` (`FAIL`, `make: *** [Makefile:8: test-backend] Error 1`).
+- `make vet` dengan `fmt.Printf("%d", "bukan angka")` → exit `2` (`internal/core/cache/p3_probe_vet.go:5:33: fmt.Printf format %d has arg ... wrong type string`).
+- `make build` dengan simbol `undefinedP3Probe` → exit `2` (`undefined: undefinedP3Probe`, berhenti di `build-backend`).
+- Kembali ke `main`, branch sementara dihapus, working tree bersih (hanya `debug/` untracked milik runtime).
