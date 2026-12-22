@@ -1,12 +1,14 @@
 package broker
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"strconv"
 	"strings"
 	"time"
 
+	"github.com/aryarifki/lazytrader/backend/internal/core/cache"
 	"github.com/aryarifki/lazytrader/backend/internal/core/httpx"
 	"github.com/aryarifki/lazytrader/backend/internal/domains/investowl/shared"
 	"github.com/go-chi/chi/v5"
@@ -14,8 +16,9 @@ import (
 
 // Handler serves /api/broker-flow endpoints.
 type Handler struct {
-	Repo *Repository
-	Svc  *Service
+	Repo  *Repository
+	Svc   *Service
+	Cache *cache.Store
 }
 
 // GetLatest handles GET /api/broker-flow/{ticker}/latest.
@@ -106,12 +109,27 @@ func (h *Handler) GetSummary(w http.ResponseWriter, r *http.Request) {
 
 // GetWhalesList handles GET /api/broker-flow/whales.
 func (h *Handler) GetWhalesList(w http.ResponseWriter, r *http.Request) {
+	const cacheKey = "broker:whales:list"
+	if h.Cache != nil {
+		if raw, ok := h.Cache.Get(r.Context(), cacheKey); ok {
+			httpx.WriteCachedJSON(w, raw, 30, 3600, true)
+			return
+		}
+	}
 	items, err := h.Svc.GetWhalesList(r.Context())
 	if err != nil {
 		httpx.WriteError(w, http.StatusInternalServerError, err.Error())
 		return
 	}
-	httpx.WriteJSON(w, http.StatusOK, items)
+	payload, err := json.Marshal(items)
+	if err != nil {
+		httpx.WriteError(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+	if h.Cache != nil {
+		h.Cache.Set(r.Context(), cacheKey, payload, time.Hour)
+	}
+	httpx.WriteCachedJSON(w, payload, 30, 3600, false)
 }
 
 // GetWhaleDetail handles GET /api/broker-flow/whales/{broker_code}.

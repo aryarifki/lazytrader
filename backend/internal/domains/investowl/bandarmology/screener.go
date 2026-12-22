@@ -26,13 +26,20 @@ func (h *Handler) GetScreener(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	ck := bandarCacheKey("bandar", "screener", fmt.Sprintf("%s|%d", universeMode, horizon))
+	if h.tryCache(w, r, ck, 30, 300) {
+		return
+	}
+
+	// Batasi histori ke 180 hari terakhir (cukup untuk horizon alpha + min 5 event).
+	cutoff := toDateOnly(time.Now().AddDate(0, 0, -180))
 	tickers := shared.GetDynamicUniverse(r.Context(), h.Repo.DB, universeMode)
-	prices, err := h.Repo.ReadPrices(r.Context(), tickers, nil, nil)
+	prices, err := h.Repo.ReadPrices(r.Context(), tickers, &cutoff, nil)
 	if err != nil {
 		httpx.WriteError(w, http.StatusInternalServerError, err.Error())
 		return
 	}
-	acts, err := h.Repo.ReadBrokerActivity(r.Context(), tickers, nil, nil)
+	acts, err := h.Repo.ReadBrokerActivity(r.Context(), tickers, &cutoff, nil)
 	if err != nil {
 		httpx.WriteError(w, http.StatusInternalServerError, err.Error())
 		return
@@ -49,7 +56,7 @@ func (h *Handler) GetScreener(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	rows := alphaRowsToMaps(shared.BrokerAlphaScan(actIn, pxIn, horizon, 5, 0))
-	httpx.WriteJSON(w, http.StatusOK, map[string]any{"data": rows})
+	h.storeCache(w, r, ck, map[string]any{"data": rows}, 30, 300)
 }
 
 // GetScreenerV2 handles deprecated GET /api/bandar/screener-v2.
@@ -105,9 +112,21 @@ func (h *Handler) GetScreenerV2(w http.ResponseWriter, r *http.Request) {
 	windowStart := analysisTS.AddDate(0, 0, -windowDays)
 	cutoffFlow := analysisTS.AddDate(0, 0, -(windowDays + 60))
 
-	allFlows, _ := h.Repo.ReadBrokerFlow(r.Context(), tickerList, &cutoffFlow, &analysisTS)
-	allActs, _ := h.Repo.ReadBrokerActivity(r.Context(), tickerList, &cutoffFlow, &analysisTS)
-	allPrices, _ := h.Repo.ReadPrices(r.Context(), tickerList, &cutoffFlow, &analysisTS)
+	allFlows, err := h.Repo.ReadBrokerFlow(r.Context(), tickerList, &cutoffFlow, &analysisTS)
+	if err != nil {
+		httpx.WriteError(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+	allActs, err := h.Repo.ReadBrokerActivity(r.Context(), tickerList, &cutoffFlow, &analysisTS)
+	if err != nil {
+		httpx.WriteError(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+	allPrices, err := h.Repo.ReadPrices(r.Context(), tickerList, &cutoffFlow, &analysisTS)
+	if err != nil {
+		httpx.WriteError(w, http.StatusInternalServerError, err.Error())
+		return
+	}
 
 	actInAll := make([]shared.ActivityInput, len(allActs))
 	for i, a := range allActs {

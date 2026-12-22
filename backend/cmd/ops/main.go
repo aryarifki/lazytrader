@@ -98,10 +98,28 @@ func main() {
 				rep.Errors["cache"] = err.Error()
 				continue
 			}
-			client := ingcache.Open(appCfg.RedisHost, appCfg.RedisPort, appCfg.RedisDBTerminal)
-			res := ingcache.Invalidate(ctx, client, appCfg.RedisKeyPrefix, *cachePattern, *cacheDry)
-			if client != nil {
-				_ = client.Close()
+			// Purge layer L2 Redis di db terminal dan db investowl (invCache db0).
+			res := ingcache.Result{OK: true, DryRun: *cacheDry}
+			seenDB := map[int]bool{}
+			for _, dbNum := range []int{appCfg.RedisDBTerminal, appCfg.RedisDBInvestowl} {
+				if seenDB[dbNum] {
+					continue
+				}
+				seenDB[dbNum] = true
+				client := ingcache.Open(appCfg.RedisHost, appCfg.RedisPort, dbNum)
+				part := ingcache.Invalidate(ctx, client, appCfg.RedisKeyPrefix, *cachePattern, *cacheDry)
+				if client != nil {
+					_ = client.Close()
+				}
+				res.Scanned += part.Scanned
+				res.Deleted += part.Deleted
+				res.Protected += part.Protected
+				if !part.OK {
+					res.OK = false
+					if res.Error == "" {
+						res.Error = part.Error
+					}
+				}
 			}
 			rep.Cache = &res
 			if !res.OK {

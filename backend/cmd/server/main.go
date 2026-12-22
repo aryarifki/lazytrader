@@ -82,7 +82,7 @@ func main() {
 	r.Mount("/api/auth", oauthHandler.Routes())
 	r.Mount("/api/users", users.Routes(usersHandler, guard))
 	r.Mount("/api/stocks", stocks.Routes(dbPool))
-	r.Mount("/api/broker-flow", broker.Routes(dbPool))
+	r.Mount("/api/broker-flow", broker.Routes(dbPool, invCache))
 	r.Mount("/api/forensic", forensic.Routes(forensicSvc))
 	r.Mount("/api/foreign-flow", foreign_flow.Routes(dbPool, invCache, forensicSvc))
 	r.Mount("/api/signal", signalsvc.Routes(dbPool, invCache, flagStore))
