@@ -35,3 +35,12 @@ Target: `make test-backend`, `make vet`, `make build`, agregat `make ci`. Semua 
 `frontend/scripts/test-dual-axis-chart.mjs` (`npm run test:chart`, Node test runner + esbuild + `react-dom/server`; `echarts-for-react` di-mock untuk menangkap prop `option`). Data contoh 3 hari dirender lewat `DualAxisFlowChart`.
 
 **Hasil:** `✔ DualAxisFlowChart render data contoh tanpa error dan series terbentuk` — 1 pass, 0 fail. Asersi: 2 series (`Kumulatif Flow` yAxisIndex 1, `IHSG` yAxisIndex 0), masing-masing 3 titik, data harga `[7200, 7250, 7180]`, tooltip formatter mengembalikan string berisi `IHSG`.
+
+## 4. Purge cache in-process sesudah pipeline
+
+**Pilihan:** loopback endpoint (lebih sederhana daripada mengubah semua cache key). `POST /api/v1/terminal/cache/refresh` kini membersihkan L1 **InvestOwl + Terminal** dalam proses server yang hidup; langkah `cache` di `backend/cmd/ops` memanggil endpoint itu lewat loopback (`http://127.0.0.1:8099`) sesudah `SCAN+UNLINK` Redis L2.
+
+**Bukti:**
+- `go test ./internal/domains/investowl/system`: `TestRefreshCache_LoopbackPurgesInvestowlL1AndFreshDataVisible` lulus — value lama `broker:whales:list` dengan TTL 1 jam hilang sesudah purge, value baru langsung terbaca tanpa menunggu TTL.
+- Live: `GET /api/broker-flow/whales` (warm) → `POST /api/v1/terminal/cache/refresh` → `{"cleared_keys":11,"investowl_cleared_keys":11,"status":"ok","terminal_cleared_keys":0}`; `GET /api/broker-flow/whales` dan `GET /api/bandar/screener` tetap `200`.
+- `deploy/run.sh ops -steps cache` → `{"ok":true,"scanned":3,"deleted":2,"protected":1}` (L2) + panggilan L1 loopback sukses.

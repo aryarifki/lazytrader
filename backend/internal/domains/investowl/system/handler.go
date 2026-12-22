@@ -322,6 +322,7 @@ func isDirectLoopbackRequest(r *http.Request) bool {
 }
 
 // RefreshTerminalCache handles POST /api/v1/terminal/cache/refresh from direct loopback callers.
+// It clears both L1 caches (InvestOwl + Terminal) in the running server process.
 func (h *Handler) RefreshTerminalCache(w http.ResponseWriter, r *http.Request) {
 	httpx.SetNoStore(w)
 	if !isDirectLoopbackRequest(r) {
@@ -329,19 +330,30 @@ func (h *Handler) RefreshTerminalCache(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	cleared := 0
+	if h.Cache != nil {
+		cleared += h.Cache.SafePurge(r.Context(), "*")
+	}
+	termCleared := 0
 	if h.TerminalCache != nil {
-		cleared = h.TerminalCache.SafePurge(r.Context(), "*")
+		termCleared = h.TerminalCache.SafePurge(r.Context(), "*")
 	}
 	httpx.WriteJSON(w, http.StatusOK, map[string]any{
-		"status":       "ok",
-		"cleared_keys": cleared,
+		"status":                 "ok",
+		"cleared_keys":           cleared + termCleared,
+		"investowl_cleared_keys": cleared,
+		"terminal_cleared_keys":  termCleared,
 	})
 }
 
-// NewTerminalCacheRefreshHandler returns an HTTP handler that safely purges TerminalCache for loopback callers.
-func NewTerminalCacheRefreshHandler(termCache *cache.Store) http.HandlerFunc {
-	h := &Handler{TerminalCache: termCache}
+// NewCacheRefreshHandler returns an HTTP handler that safely purges both L1 caches for loopback callers.
+func NewCacheRefreshHandler(invCache, termCache *cache.Store) http.HandlerFunc {
+	h := &Handler{Cache: invCache, TerminalCache: termCache}
 	return h.RefreshTerminalCache
+}
+
+// NewTerminalCacheRefreshHandler returns a handle that purges only TerminalCache for loopback callers.
+func NewTerminalCacheRefreshHandler(termCache *cache.Store) http.HandlerFunc {
+	return NewCacheRefreshHandler(nil, termCache)
 }
 
 // WarmupCache handles POST /api/logs/cache/warmup.

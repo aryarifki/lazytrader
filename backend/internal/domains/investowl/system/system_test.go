@@ -195,3 +195,32 @@ func TestRefreshTerminalCache_LoopbackOnly(t *testing.T) {
 		t.Fatalf("expected termCache L1 key to be cleared")
 	}
 }
+
+func TestRefreshCache_LoopbackPurgesInvestowlL1AndFreshDataVisible(t *testing.T) {
+	invCache := cache.NewMemoryOnlyStore(16)
+	termCache := cache.NewMemoryOnlyStore(16)
+	// Value lama dengan TTL 1 jam: tanpa purge, data ini akan tersaji sampai TTL habis.
+	invCache.Set(t.Context(), "broker:whales:list", []byte(`{"stale":true}`), time.Hour)
+	termCache.Set(t.Context(), "konglo:summary", []byte(`{"stale":true}`), time.Hour)
+	h := NewCacheRefreshHandler(invCache, termCache)
+
+	req := httptest.NewRequest(http.MethodPost, "/api/v1/terminal/cache/refresh", nil)
+	req.RemoteAddr = "127.0.0.1:12345"
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("loopback status = %d, want 200 (%s)", rec.Code, rec.Body.String())
+	}
+	if _, ok := invCache.Get(t.Context(), "broker:whales:list"); ok {
+		t.Fatalf("expected invCache L1 stale key purged")
+	}
+	if _, ok := termCache.Get(t.Context(), "konglo:summary"); ok {
+		t.Fatalf("expected termCache L1 stale key purged")
+	}
+	// Penulisan data baru sesudah purge langsung terlihat tanpa menunggu TTL.
+	invCache.Set(t.Context(), "broker:whales:list", []byte(`{"fresh":true}`), time.Hour)
+	got, ok := invCache.Get(t.Context(), "broker:whales:list")
+	if !ok || string(got) != `{"fresh":true}` {
+		t.Fatalf("fresh value not visible after purge: ok=%v val=%s", ok, got)
+	}
+}

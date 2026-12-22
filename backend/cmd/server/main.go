@@ -110,7 +110,7 @@ func main() {
 	// Avenium Terminal APIs (no bei1persen)
 	r.Route("/api/v1/terminal", func(tr chi.Router) {
 		tr.Get("/health", healthHandler.TerminalHealth)
-		tr.Post("/cache/refresh", system.NewTerminalCacheRefreshHandler(termCache))
+		tr.Post("/cache/refresh", system.NewCacheRefreshHandler(invCache, termCache))
 		tr.Mount("/portal", portal.Routes())
 		tr.Mount("/foreign-flow", foreign_flow_pro.Routes(dbPool, termCache))
 		tr.Mount("/konglo", konglo.Routes(dbPool, termCache))

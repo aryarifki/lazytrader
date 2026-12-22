@@ -121,6 +121,18 @@ func main() {
 					}
 				}
 			}
+			// Paksa server yang sedang jalan membuang L1 (in-process) sesudah ingest,
+			// supaya data baru langsung tampil tanpa menunggu TTL habis.
+			l1Host := appCfg.Host
+			if l1Host == "" || l1Host == "0.0.0.0" || l1Host == "::" {
+				l1Host = "127.0.0.1"
+			}
+			if _, err := ingcache.RefreshL1(ctx, fmt.Sprintf("http://%s:%d", l1Host, appCfg.Port)); err != nil {
+				res.OK = false
+				if res.Error == "" {
+					res.Error = "l1 refresh: " + err.Error()
+				}
+			}
 			rep.Cache = &res
 			if !res.OK {
 				rep.Errors["cache"] = res.Error

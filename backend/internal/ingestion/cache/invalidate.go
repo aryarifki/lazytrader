@@ -4,6 +4,9 @@ package cache
 
 import (
 	"context"
+	"fmt"
+	"io"
+	"net/http"
 	"strings"
 	"time"
 
@@ -95,6 +98,27 @@ func Invalidate(ctx context.Context, client *redis.Client, prefix, pattern strin
 	}
 	flush()
 	return res
+}
+
+// RefreshL1 calls the loopback cache refresh endpoint of the running server,
+// clearing both InvestOwl and Terminal L1 caches so fresh queries are served
+// immediately after ingestion instead of waiting for TTL expiry.
+func RefreshL1(ctx context.Context, baseURL string) (int, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, strings.TrimRight(baseURL, "/")+"/api/v1/terminal/cache/refresh", nil)
+	if err != nil {
+		return 0, err
+	}
+	client := &http.Client{Timeout: 3 * time.Second}
+	resp, err := client.Do(req)
+	if err != nil {
+		return 0, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		body, _ := io.ReadAll(io.LimitReader(resp.Body, 512))
+		return resp.StatusCode, fmt.Errorf("cache refresh status %d: %s", resp.StatusCode, strings.TrimSpace(string(body)))
+	}
+	return resp.StatusCode, nil
 }
 
 // Open connects to Redis with short timeouts. Returns nil when unreachable so
